@@ -13,7 +13,6 @@ import KingErebus from '../images/Voidbeast_Kings/KingErebus.png';
 import KingNocturna from '../images/Voidbeast_Kings/KingNocturna.png';
 import KingVesper from '../images/Voidbeast_Kings/KingVesper.png';
 
-
 export const Voidbeasts = () => {
   const clans = [
     {
@@ -29,10 +28,10 @@ export const Voidbeasts = () => {
       image: KingNocturn,
     },
     {
-      name: 'The Umbral Syndicate',
-      leader: 'King Umbros, Overlord of the Umbral Syndicate',
+      name: 'The Nymbral Syndicate',
+      leader: 'King Nymbros, Overlord of the Umbral Syndicate',
       description:
-        'Dwelling in the deep, mist-laden undergrowth, the Umbral Syndicate moves like phantoms amid ancient trees. Their lean, spectral forms are cloaked in shifting shadows, and their ice-blue eyes cut through the gloom. King Umbros leads with calculated subtlety, commanding a quiet force that turns the decay of nature into a weapon of transformation.',
+        'Dwelling in the deep, mist-laden undergrowth, the Umbral Syndicate moves like phantoms amid ancient trees. Their lean, spectral forms are cloaked in shifting shadows, and their ice-blue eyes cut through the gloom. King Umbros, leads with calculated subtlety, commanding a quiet force that turns the decay of nature into a weapon of transformation.',
       keyPoints: [
         'Move silently through mist and shadow with phantom-like grace',
         'Transform natural decay into powerful weapons and tools',
@@ -162,7 +161,7 @@ export const Voidbeasts = () => {
                     <img
                       src={clan.image}
                       alt={`${clan.name} depiction`}
-                      className="w-full md:w-64 h-64 object-cover rounded-lg"
+                      className="w-full md:w-64 h-64 object-contain rounded-lg"
                     />
                   </div>
                   {/* Content Section */}
