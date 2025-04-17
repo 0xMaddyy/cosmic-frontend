@@ -31,11 +31,11 @@ export const Voidbeasts = () => {
       name: 'The Nymbral Syndicate',
       leader: 'King Nymbros, Overlord of the Nymbral Syndicate',
       description:
-        'Dwelling in the deep, mist-laden undergrowth, the Nymbral Syndicate moves like phantoms amid ancient trees. Their lean, spectral forms are cloaked in shifting shadows, and their ice-blue eyes cut through the gloom. King Umbros, leads with calculated subtlety, commanding a quiet force that turns the decay of nature into a weapon of transformation.',
+        'Dwelling in the deep, mist-laden undergrowth, the Nymbral Syndicate moves like phantoms amid ancient trees. Their lean, spectral forms are cloaked in shifting shadows, and their ice-blue eyes cut through the gloom. King Nymbros, leads with calculated subtlety, commanding a quiet force that turns the decay of nature into a weapon of transformation.',
       keyPoints: [
         'Move silently through mist and shadow with phantom-like grace',
         'Transform natural decay into powerful weapons and tools',
-        'Serve King Umbros, whose subtle leadership belies immense power',
+        'Serve King Nymbros, whose subtle leadership belies immense power',
       ],
       image: KingNymbros, // Assuming KingNymbros.png is for King Umbros
     },
