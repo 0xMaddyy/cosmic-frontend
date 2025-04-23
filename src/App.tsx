@@ -10,6 +10,7 @@ import { About } from './components/About';
 import { FAQ } from './components/FAQ';
 import { Footer } from './components/Footer';
 import { ProPass } from './components/ProPass';
+import SacredWaters from "./components/SacredWaters"
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
               <Route path="/about" element={<About />} />
               <Route path="/faq" element={<FAQ />} />
               <Route path="/pro-pass" element={<ProPass />} />
+              <Route path="/sacred-waters" element={<SacredWaters />} />
             </Routes>
           </main>
           <Footer />

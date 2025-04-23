@@ -36,7 +36,7 @@ export const Navigation = () => {
             </div>
           </div>
           <div className="hidden md:block">
-            <div className="ml-10 flex items-baseline space-x-4">
+            <div className="ml-20 flex items-center text-center space-x-5">
               <Link to="/" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Home</Link>
               <Link to="/about" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/about') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>About</Link>
               <Link to="/lore" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/lore') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Lore</Link>
@@ -44,8 +44,9 @@ export const Navigation = () => {
               <Link to="/clans" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/clans') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Capybara Clans</Link>
               <Link to="/voidbeasts" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/voidbeasts') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Voidbeast Clans</Link>
               <Link to="/community" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/community') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Community</Link>
+              <Link to="/sacred-waters" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/sacred-waters') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Sacred Waters</Link>
               <Link to="/faq" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/faq') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>FAQ</Link>
-              <button 
+              <button
                 onClick={handleComingSoon}
                 className="px-4 py-2 rounded-md text-sm font-medium bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white transition-all shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/50"
               >
@@ -76,7 +77,8 @@ export const Navigation = () => {
             <Link to="/voidbeasts" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/voidbeasts') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>Voidbeast Clans</Link>
             <Link to="/community" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/community') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>Community</Link>
             <Link to="/faq" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/faq') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>FAQ</Link>
-            <button 
+            <Link to="/sacred-waters" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/sacred-waters') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Sacred Waters</Link>
+            <button
               onClick={handleComingSoon}
               className="w-full mt-2 px-4 py-2 rounded-md text-sm font-medium bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white"
             >
