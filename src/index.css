@@ -270,9 +270,16 @@ html {
 
 /* Custom class for caustics texture */
 .caustics-bg {
-  background-image: url('https://assets.codepen.io/13471/caustics.png');
+  background-image: url('https://media1.tenor.com/m/hWp7AHmEdqkAAAAC/water-water-drop.gif');
   background-size: cover;
   background-repeat: no-repeat;
+}
+
+/* Ripple effect styling */
+.ripple-effect {
+  border-width: 2px;
+  filter: blur(2px);
+  mix-blend-mode: screen;
 }
 
 /* Ensure mix-blend modes work correctly */
@@ -293,4 +300,8 @@ html {
 /* Performance optimization */
 .will-change-transform {
   will-change: transform;
+}
+
+.will-change-transform-opacity {
+  will-change: transform, opacity;
 }
