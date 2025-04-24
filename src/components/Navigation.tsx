@@ -77,7 +77,7 @@ export const Navigation = () => {
             <Link to="/voidbeasts" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/voidbeasts') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>Voidbeast Clans</Link>
             <Link to="/community" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/community') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>Community</Link>
             <Link to="/faq" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/faq') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>FAQ</Link>
-            <Link to="/sacred-waters" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/sacred-waters') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Sacred Waters</Link>
+            <Link to="/sacred-waters" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/sacred-waters') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>Sacred Waters</Link>
             <button
               onClick={handleComingSoon}
               className="w-full mt-2 px-4 py-2 rounded-md text-sm font-medium bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white"
