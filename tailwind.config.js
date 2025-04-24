@@ -14,7 +14,17 @@ export default {
         '.bg-blend-screen': {
           'mix-blend-mode': 'screen',
         },
+        '.bg-blend-soft-light': {
+          'mix-blend-mode': 'soft-light',
+        },
+        '.will-change-transform-opacity': {
+          'will-change': 'transform, opacity',
+        },
+        '.will-change-transform': {
+          'will-change': 'transform',
+        },
       });
     },
   ],
+
 };

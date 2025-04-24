@@ -202,7 +202,14 @@ html {
   animation: shimmer 3s infinite;
 }
 
-/* Ensure mix-blend modes work correctly */
+
+.caustics-bg {
+  background-image: url('https://assets.codepen.io/13471/caustics.png');
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+
 .bg-blend-screen {
   mix-blend-mode: screen;
 }
@@ -217,7 +224,73 @@ html {
   filter: blur(48px);
 }
 
-.bg-[url('https://assets.codepen.io/13471/caustics.png')] {
+/* Custom caustics background */
+.caustics-bg {
+  background-image: radial-gradient(circle at 20% 20%,
+      rgba(79, 172, 254, 0.15) 0%,
+      transparent 20%),
+    radial-gradient(circle at 80% 80%,
+      rgba(157, 113, 234, 0.15) 0%,
+      transparent 20%),
+    radial-gradient(circle at 50% 50%,
+      rgba(255, 255, 255, 0.1) 0%,
+      transparent 30%);
+  background-size: 400px 400px;
+  background-repeat: repeat;
+  filter: blur(3px) brightness(1.5) hue-rotate(30deg);
+}
+
+/* Mix-blend modes */
+.bg-blend-screen {
+  mix-blend-mode: screen;
+}
+
+.bg-blend-soft-light {
+  mix-blend-mode: soft-light;
+}
+
+/* Smooth transitions for particles */
+.absolute.rounded-full {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+/* Custom blur for mystical effect */
+.filter.blur-3xl {
+  filter: blur(48px);
+}
+
+/* Performance optimization */
+.will-change-transform-opacity {
+  will-change: transform, opacity;
+}
+
+.will-change-transform {
+  will-change: transform;
+}
+
+/* Custom class for caustics texture */
+.caustics-bg {
+  background-image: url('https://assets.codepen.io/13471/caustics.png');
   background-size: cover;
   background-repeat: no-repeat;
+}
+
+/* Ensure mix-blend modes work correctly */
+.bg-blend-screen {
+  mix-blend-mode: screen;
+}
+
+/* Smooth transitions for particles */
+.absolute.rounded-full {
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* Custom blur for mystical effect */
+.filter.blur-3xl {
+  filter: blur(48px);
+}
+
+/* Performance optimization */
+.will-change-transform {
+  will-change: transform;
 }
