@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Droplet, Wallet, Info, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { motion } from 'framer-motion';
+import waterfountain from '../images/waterfountain.gif'; // Import the GIF
 
 type BlessingType = '10%' | '20%' | '30%' | '40%' | '50%' | '75%' | '100%' | 'Free Mint';
 
@@ -75,91 +76,74 @@ const SacredWaters = () => {
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0a0e2a] via-[#0f1a3a] to-[#131629] text-white relative overflow-hidden">
-            {/* Optimized Background Animations */}
+            {/* Optimized Background Animations with Imported Water Fountain GIF */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
                 <div className="absolute inset-0 bg-[#0a1a4a] opacity-80">
+                    {/* Water Fountain GIF Background */}
+                    <div
+                        className="absolute inset-0 bg-cover bg-center mix-blend-screen opacity-35 will-change-transform"
+                        style={{
+                            backgroundImage: `url(${waterfountain})`, // Use imported GIF
+                            backgroundSize: 'cover',
+                            backgroundRepeat: 'no-repeat',
+                        }}
+                    />
+
                     {/* Sacred Pool Center */}
                     <motion.div
-                        className="absolute top-1/2 left-1/2 w-screen h-screen bg-gradient-radial from-[#4facfe]/20 via-[#4facfe]/5 to-transparent rounded-full filter blur-2xl will-change-transform-opacity"
+                        className="absolute top-1/2 left-1/2 w-screen h-screen bg-gradient-radial from-[#4facfe]/15 via-[#4facfe]/5 to-transparent rounded-full filter blur-2xl will-change-transform-opacity"
                         style={{
                             transform: 'translate(-50%, -50%)',
                         }}
                         animate={{
                             scale: [1, 1.1, 1],
-                            opacity: [0.2, 0.3, 0.2],
+                            opacity: [0.15, 0.25, 0.15],
                         }}
                         transition={{
                             duration: 30,
                             repeat: Infinity,
-                            repeatType: "reverse",
-                            ease: "easeInOut",
+                            repeatType: 'reverse',
+                            ease: 'easeInOut',
                         }}
                     />
 
                     {/* Simplified Sacred Pool Halo */}
                     <motion.div
-                        className="absolute top-1/2 left-1/2 w-screen h-screen bg-gradient-radial from-[#9d71ea]/10 via-transparent to-transparent rounded-full filter blur-2xl will-change-transform-opacity"
+                        className="absolute top-1/2 left-1/2 w-screen h-screen bg-gradient-radial from-[#9d71ea]/8 via-transparent to-transparent rounded-full filter blur-2xl will-change-transform-opacity"
                         style={{
                             transform: 'translate(-50%, -50%)',
                         }}
                         animate={{
                             scale: [0.9, 1, 0.9],
-                            opacity: [0.1, 0.2, 0.1],
+                            opacity: [0.08, 0.15, 0.08],
                         }}
                         transition={{
                             duration: 25,
                             repeat: Infinity,
-                            repeatType: "reverse",
-                            ease: "easeInOut",
+                            repeatType: 'reverse',
+                            ease: 'easeInOut',
                             delay: 5,
                         }}
                     />
-
-                    {/* Reduced Concentric Ripples */}
-                    {Array.from({ length: 3 }).map((_, i) => (
-                        <motion.div
-                            key={`concentric-ripple-${i}`}
-                            className="absolute rounded-full border ripple-effect will-change-transform-opacity"
-                            style={{
-                                width: '150px',
-                                height: '150px',
-                                top: '50%',
-                                left: '50%',
-                                transform: 'translate(-50%, -50%)',
-                                borderColor: i % 2 === 0 ? 'rgba(79, 172, 254, 0.3)' : 'rgba(157, 113, 234, 0.3)',
-                                boxShadow: `0 0 10px ${i % 2 === 0 ? 'rgba(79, 172, 254, 0.3)' : 'rgba(157, 113, 234, 0.3)'}`,
-                            }}
-                            animate={{
-                                scale: [0, 2],
-                                opacity: [0.5, 0],
-                            }}
-                            transition={{
-                                duration: 3,
-                                repeat: Infinity,
-                                delay: i * 0.8,
-                                ease: "easeOut",
-                            }}
-                        />
-                    ))}
 
                     {/* Simplified Water Surface Reflections */}
                     <div className="absolute inset-0 overflow-hidden">
                         {Array.from({ length: 4 }).map((_, i) => (
                             <motion.div
                                 key={`water-reflection-${i}`}
-                                className="absolute bg-gradient-to-r from-transparent via-[#4facfe]/20 to-transparent will-change-transform-opacity"
+                                className="absolute bg-gradient-to-r from-transparent via-[#4facfe]/15 to-transparent will-change-transform-opacity"
                                 style={{
                                     width: '200%',
                                     height: `${Math.random() * 3 + 2}px`,
                                     top: `${Math.random() * 100}%`,
                                     left: '-100%',
                                     transform: `rotate(${Math.random() * 3 - 1.5}deg)`,
-                                    //   mixBlendMode: 'screen تخصصی الزامی نیست. ',
+                                    mixBlendMode: 'screen',
                                     filter: 'blur(1px)',
                                 }}
                                 animate={{
                                     x: ['-10%', '100%'],
-                                    opacity: [0, 0.5, 0],
+                                    opacity: [0, 0.4, 0],
                                 }}
                                 transition={{
                                     duration: Math.random() * 20 + 20,
@@ -175,7 +159,7 @@ const SacredWaters = () => {
                     {Array.from({ length: 3 }).map((_, i) => (
                         <motion.div
                             key={`light-ray-${i}`}
-                            className="absolute bg-gradient-to-b from-[#4facfe]/30 to-transparent will-change-transform-opacity"
+                            className="absolute bg-gradient-to-b from-[#4facfe]/25 to-transparent will-change-transform-opacity"
                             style={{
                                 width: `${Math.random() * 40 + 30}px`,
                                 height: `${Math.random() * 200 + 200}px`,
@@ -187,14 +171,14 @@ const SacredWaters = () => {
                             }}
                             animate={{
                                 scaleY: [0.9, 1.1],
-                                opacity: [0.1, 0.3, 0.1],
+                                opacity: [0.08, 0.2, 0.08],
                             }}
                             transition={{
                                 duration: Math.random() * 15 + 15,
                                 repeat: Infinity,
-                                repeatType: "reverse",
-                                ease: "easeInOut",
-                                // delay: Math.random chambermaid * 5,
+                                repeatType: 'reverse',
+                                ease: 'easeInOut',
+                                delay: Math.random() * 5,
                             }}
                         />
                     ))}
@@ -209,25 +193,25 @@ const SacredWaters = () => {
                                 height: `${Math.random() * 150 + 150}px`,
                                 top: `${Math.random() * 120 - 10}%`,
                                 left: `${Math.random() * 120 - 10}%`,
-                                background: `radial-gradient(ellipse at center, rgba(79, 172, 254, 0.15) 0%, transparent 70%)`,
+                                background: `radial-gradient(ellipse at center, rgba(79, 172, 254, 0.12) 0%, transparent 70%)`,
                                 borderRadius: '50%',
                                 filter: 'blur(10px)',
                             }}
                             animate={{
                                 scale: [1, 1.3, 1],
-                                opacity: [0, 0.3, 0],
+                                opacity: [0, 0.25, 0],
                             }}
                             transition={{
                                 duration: Math.random() * 25 + 20,
                                 repeat: Infinity,
                                 delay: Math.random() * 10,
-                                ease: "easeInOut",
+                                ease: 'easeInOut',
                             }}
                         />
                     ))}
 
                     {/* Optimized Magical Particles */}
-                    {Array.from({ length: 40 }).map((_, i) => (
+                    {Array.from({ length: 30 }).map((_, i) => (
                         <motion.div
                             key={`sacred-particle-${i}`}
                             className="absolute rounded-full will-change-transform-opacity"
@@ -237,23 +221,23 @@ const SacredWaters = () => {
                                 top: `${Math.random() * 100}%`,
                                 left: `${Math.random() * 100}%`,
                                 background: Math.random() > 0.5 ? '#9d71ea' : '#4facfe',
-                                boxShadow: `0 0 3px ${Math.random() > 0.5 ? 'rgba(157, 113, 234, 0.6)' : 'rgba(79, 172, 254, 0.6)'}`,
+                                boxShadow: `0 0 3px ${Math.random() > 0.5 ? 'rgba(157, 113, 234, 0.5)' : 'rgba(79, 172, 254, 0.5)'}`,
                             }}
                             animate={{
                                 y: [0, -20],
-                                opacity: [0, 0.7, 0],
+                                opacity: [0, 0.6, 0],
                             }}
                             transition={{
                                 duration: Math.random() * 10 + 8,
                                 repeat: Infinity,
                                 delay: Math.random() * 10,
-                                ease: "easeInOut",
+                                ease: 'easeInOut',
                             }}
                         />
                     ))}
 
                     {/* Reduced Mystical Orbs */}
-                    {Array.from({ length: 4 }).map((_, i) => (
+                    {Array.from({ length: 3 }).map((_, i) => (
                         <motion.div
                             key={`orb-${i}`}
                             className="absolute rounded-full will-change-transform-opacity"
@@ -262,24 +246,24 @@ const SacredWaters = () => {
                                 height: `${Math.random() * 15 + 8}px`,
                                 top: `${Math.random() * 100}%`,
                                 left: `${Math.random() * 100}%`,
-                                background: `radial-gradient(circle, rgba(79, 172, 254, 0.6) 0%, rgba(79, 172, 254, 0) 70%)`,
+                                background: `radial-gradient(circle, rgba(79, 172, 254, 0.5) 0%, rgba(79, 172, 254, 0) 70%)`,
                                 filter: 'blur(1px)',
                             }}
                             animate={{
                                 y: [0, -50],
-                                opacity: [0, 0.6, 0],
+                                opacity: [0, 0.5, 0],
                             }}
                             transition={{
                                 duration: Math.random() * 15 + 15,
                                 repeat: Infinity,
                                 delay: Math.random() * 10,
-                                ease: "easeInOut",
+                                ease: 'easeInOut',
                             }}
                         />
                     ))}
 
                     {/* Optimized Caustics Background */}
-                    <div className="absolute inset-0 caustics-bg opacity-20 mix-blend-screen">
+                    <div className="absolute inset-0 caustics-bg opacity-15 mix-blend-screen">
                         <motion.div
                             className="absolute inset-0 will-change-transform"
                             animate={{
@@ -289,7 +273,7 @@ const SacredWaters = () => {
                                 duration: 120,
                                 repeat: Infinity,
                                 ease: 'linear',
-                                repeatType: "reverse",
+                                repeatType: 'reverse',
                             }}
                         />
                     </div>
@@ -299,7 +283,7 @@ const SacredWaters = () => {
                         {Array.from({ length: 3 }).map((_, i) => (
                             <motion.div
                                 key={`ground-reflection-${i}`}
-                                className="absolute bg-[#4facfe]/15 rounded-full will-change-transform-opacity"
+                                className="absolute bg-[#4facfe]/12 rounded-full will-change-transform-opacity"
                                 style={{
                                     width: `${Math.random() * 200 + 80}px`,
                                     height: `${Math.random() * 40 + 15}px`,
@@ -308,59 +292,59 @@ const SacredWaters = () => {
                                     filter: 'blur(10px)',
                                 }}
                                 animate={{
-                                    opacity: [0.1, 0.2, 0.1],
+                                    opacity: [0.08, 0.15, 0.08],
                                 }}
                                 transition={{
                                     duration: Math.random() * 25 + 25,
                                     repeat: Infinity,
-                                    ease: "easeInOut",
+                                    ease: 'easeInOut',
                                 }}
                             />
                         ))}
                     </div>
 
                     {/* Optimized Droplet Animations */}
-                    {Array.from({ length: 8 }).map((_, i) => (
+                    {Array.from({ length: 6 }).map((_, i) => (
                         <motion.div
                             key={`enhanced-droplet-${i}`}
-                            className="absolute text-[#4facfe] opacity-70 will-change-transform-opacity"
+                            className="absolute text-[#4facfe] opacity-60 will-change-transform-opacity"
                             style={{
                                 fontSize: `${Math.random() * 20 + 10}px`,
                                 top: `${Math.random() * 100}%`,
                                 left: `${Math.random() * 100}%`,
-                                filter: 'drop-shadow(0 0 3px rgba(79, 172, 254, 0.6))',
+                                filter: 'drop-shadow(0 0 3px rgba(79, 172, 254, 0.5))',
                             }}
                             animate={{
                                 y: [0, -15],
-                                opacity: [0.3, 0.6, 0.3],
+                                opacity: [0.3, 0.5, 0.3],
                             }}
                             transition={{
                                 duration: Math.random() * 10 + 10,
                                 repeat: Infinity,
                                 delay: Math.random() * 5,
-                                ease: "easeInOut",
+                                ease: 'easeInOut',
                             }}
                         >
                             <Droplet />
                             <motion.div
-                                className="absolute rounded-full border border-[#4facfe]/40 will-change-transform-opacity"
+                                className="absolute rounded-full border border-[#4facfe]/30 will-change-transform-opacity"
                                 style={{
                                     width: '20px',
                                     height: '20px',
                                     top: '50%',
                                     left: '50%',
                                     transform: 'translate(-50%, -50%)',
-                                    boxShadow: '0 0 8px rgba(79, 172, 254, 0.4)',
+                                    boxShadow: '0 0 8px rgba(79, 172, 254, 0.3)',
                                 }}
                                 animate={{
                                     scale: [0, 2],
-                                    opacity: [0.6, 0],
+                                    opacity: [0.5, 0],
                                 }}
                                 transition={{
                                     duration: 2,
                                     repeat: Infinity,
                                     delay: Math.random() * 5 + 0.5,
-                                    ease: "easeOut",
+                                    ease: 'easeOut',
                                 }}
                             />
                         </motion.div>
@@ -597,7 +581,7 @@ const SacredWaters = () => {
                                     transition={{
                                         duration: 3,
                                         repeat: Infinity,
-                                        ease: "easeOut",
+                                        ease: 'easeOut',
                                     }}
                                 />
 
@@ -624,7 +608,7 @@ const SacredWaters = () => {
                                             duration: Math.random() * 3 + 2,
                                             repeat: Infinity,
                                             delay: Math.random() * 2,
-                                            ease: "easeOut",
+                                            ease: 'easeOut',
                                         }}
                                     />
                                 ))}
@@ -712,7 +696,7 @@ const SacredWaters = () => {
                                 transition={{
                                     duration: 10,
                                     repeat: Infinity,
-                                    repeatType: "reverse",
+                                    repeatType: 'reverse',
                                 }}
                             />
 
@@ -734,7 +718,7 @@ const SacredWaters = () => {
                                         duration: Math.random() * 6 + 4,
                                         repeat: Infinity,
                                         delay: Math.random() * 2,
-                                        ease: "easeOut",
+                                        ease: 'easeOut',
                                     }}
                                 />
                             ))}
@@ -760,7 +744,7 @@ const SacredWaters = () => {
                                         duration: Math.random() * 6 + 4,
                                         repeat: Infinity,
                                         delay: Math.random() * 2,
-                                        ease: "easeInOut",
+                                        ease: 'easeInOut',
                                     }}
                                 />
                             ))}

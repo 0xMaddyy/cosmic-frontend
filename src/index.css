@@ -220,66 +220,14 @@ html {
 }
 
 
-.filter.blur-3xl {
-  filter: blur(48px);
-}
-
-/* Custom caustics background */
-.caustics-bg {
-  background-image: radial-gradient(circle at 20% 20%,
-      rgba(79, 172, 254, 0.15) 0%,
-      transparent 20%),
-    radial-gradient(circle at 80% 80%,
-      rgba(157, 113, 234, 0.15) 0%,
-      transparent 20%),
-    radial-gradient(circle at 50% 50%,
-      rgba(255, 255, 255, 0.1) 0%,
-      transparent 30%);
-  background-size: 400px 400px;
-  background-repeat: repeat;
-  filter: blur(3px) brightness(1.5) hue-rotate(30deg);
-}
-
-/* Mix-blend modes */
-.bg-blend-screen {
-  mix-blend-mode: screen;
-}
-
-.bg-blend-soft-light {
-  mix-blend-mode: soft-light;
-}
-
-/* Smooth transitions for particles */
-.absolute.rounded-full {
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-/* Custom blur for mystical effect */
-.filter.blur-3xl {
-  filter: blur(48px);
-}
-
-/* Performance optimization */
-.will-change-transform-opacity {
-  will-change: transform, opacity;
-}
-
-.will-change-transform {
-  will-change: transform;
-}
-
 /* Custom class for caustics texture */
 .caustics-bg {
-  background-image: url('https://media1.tenor.com/m/hWp7AHmEdqkAAAAC/water-water-drop.gif');
-  background-size: cover;
+  background-image: radial-gradient(circle at center,
+      rgba(79, 172, 254, 0.25) 0%,
+      rgba(157, 113, 234, 0.15) 30%,
+      transparent 70%);
+  background-size: 200% 200%;
   background-repeat: no-repeat;
-}
-
-/* Ripple effect styling */
-.ripple-effect {
-  border-width: 2px;
-  filter: blur(2px);
-  mix-blend-mode: screen;
 }
 
 /* Ensure mix-blend modes work correctly */
@@ -289,12 +237,12 @@ html {
 
 /* Smooth transitions for particles */
 .absolute.rounded-full {
-  transition: transform 0.3s ease, opacity 0.3s ease;
+  transition: transform 0.5s ease, opacity 0.5s ease;
 }
 
 /* Custom blur for mystical effect */
-.filter.blur-3xl {
-  filter: blur(48px);
+.filter.blur-2xl {
+  filter: blur(32px);
 }
 
 /* Performance optimization */
@@ -304,4 +252,10 @@ html {
 
 .will-change-transform-opacity {
   will-change: transform, opacity;
+}
+
+/* Ensure GIF background scales properly */
+.bg-cover {
+  background-size: cover;
+  background-position: center;
 }
