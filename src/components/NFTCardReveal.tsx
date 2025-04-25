@@ -5,6 +5,7 @@ import KingErebus from '../images/Voidbeast_Kings/KingErebus.png';
 import aquaSound from '../images/aquaSound.mp3'; // Corrected import
 import backgroundGif from '../images/backgroundGif.gif'; // Local GIF
 import ten from "../images/Blessing/ten.png"
+import stream from "../images/stream.mp3"
 
 
 interface NFTCardRevealProps {
@@ -42,7 +43,7 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
         }
 
         // Initialize Audio
-        audioRef.current = new Audio(aquaSound);
+        audioRef.current = new Audio(stream);
         // Fallback: Hosted sound URL (uncomment for testing)
         // audioRef.current = new Audio('https://freesound.org/data/previews/614/614095_2281047-lq.mp3');
         audioRef.current.volume = 0.5;
