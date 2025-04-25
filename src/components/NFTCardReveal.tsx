@@ -6,6 +6,7 @@ import aquaSound from '../images/aquaSound.mp3'; // Corrected import
 import backgroundGif from '../images/backgroundGif.gif'; // Local GIF
 import ten from "../images/Blessing/ten.png"
 import stream from "../images/stream.mp3"
+import calm from "../images/calm.mp3"
 
 
 interface NFTCardRevealProps {
@@ -43,7 +44,7 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
         }
 
         // Initialize Audio
-        audioRef.current = new Audio(stream);
+        audioRef.current = new Audio(calm);
         // Fallback: Hosted sound URL (uncomment for testing)
         // audioRef.current = new Audio('https://freesound.org/data/previews/614/614095_2281047-lq.mp3');
         audioRef.current.volume = 0.5;
