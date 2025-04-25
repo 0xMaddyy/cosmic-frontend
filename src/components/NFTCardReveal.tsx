@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { gsap } from 'gsap';
 import KingErebus from '../images/Voidbeast_Kings/KingErebus.png';
-import aquaSound from '../images/aquaSound.mp3'; // Assumed local sound file
+import aquaSound from '../images/aquaSound.mp3'; // Corrected import
+import backgroundGif from '../images/backgroundGif.mp4'; // Assumed local GIF
 
 interface NFTCardRevealProps {
     blessing: string; // e.g., "10%", "Free Mint"
@@ -12,7 +13,7 @@ interface NFTCardRevealProps {
 
 const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
     blessing,
-    imageUrl = KingErebus, // Use imported image
+    imageUrl = KingErebus,
     onClose,
 }) => {
     const cardRef = useRef<HTMLDivElement>(null);
@@ -25,10 +26,12 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
     const flareRefs = useRef<HTMLDivElement[]>([]);
     const sparkleRefs = useRef<HTMLDivElement[]>([]);
     const audioRef = useRef<HTMLAudioElement | null>(null);
+    const gifRef = useRef<HTMLDivElement>(null); // For Option 1
+    const [showGif, setShowGif] = useState(true); // For Option 1
 
     useEffect(() => {
-        console.log('NFTCardReveal mounted'); // Debug: Confirm component mounts
-        console.log('Refs:', { cardRef: cardRef.current }); // Debug: Check refs
+        console.log('NFTCardReveal mounted');
+        console.log('Refs:', { cardRef: cardRef.current });
 
         if (!cardRef.current) {
             console.error('Card ref is null');
@@ -36,10 +39,10 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
         }
 
         // Initialize Audio
-        audioRef.current = new Audio(aquaSound); // Use local sound file
+        audioRef.current = new Audio(aquaSound);
         // Fallback: Hosted sound URL (uncomment for testing)
         // audioRef.current = new Audio('https://freesound.org/data/previews/614/614095_2281047-lq.mp3');
-        audioRef.current.volume = 0.5; // Soft volume
+        audioRef.current.volume = 0.5;
         audioRef.current.play().catch((error) => {
             console.warn('Audio playback failed:', error.message);
             console.log('Audio may require user interaction due to browser autoplay policies.');
@@ -59,193 +62,396 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
         gsap.set(flareRefs.current, { scale: 0, opacity: 0 });
         gsap.set(sparkleRefs.current, { opacity: 0 });
 
-        // Animation Sequence
-        tl
-            // 1. Background Glow Pulse
-            .to(backgroundGlowRef.current, {
-                scale: 2,
-                opacity: 0.3,
-                duration: 2,
+        // **** Option 1: GIF Plays Before Card Appears ****
+        // Show GIF for 2 seconds, then fade out and start card animations
+        if (showGif && gifRef.current) {
+            gsap.set(gifRef.current, { opacity: 1 });
+            gsap.to(gifRef.current, {
+                opacity: 0,
+                duration: 0.5,
+                delay: 2, // GIF visible for 2 seconds
                 ease: 'power2.out',
-                repeat: 1,
-                yoyo: true,
-            })
-            // 2. Multiple Ripple Effects
-            .to(
-                rippleRefs.current,
-                {
-                    scale: 10,
-                    opacity: 0,
-                    duration: 1.8,
-                    stagger: 0.2,
-                    ease: 'power2.out',
-                },
-                '-=1.8'
-            )
-            // 3. Card Fade-In and Scale
-            .to(
-                cardRef.current,
-                {
-                    scale: 1,
-                    opacity: 1,
-                    rotationX: 0,
-                    duration: 1.4,
-                    ease: 'elastic.out(1, 0.5)',
-                },
-                '-=1.2'
-            )
-            // 4. Glowing Border
-            .to(
-                glowRef.current,
-                {
-                    opacity: 0.9,
-                    duration: 1,
-                    repeat: 4,
-                    yoyo: true,
-                    ease: 'sine.inOut',
-                },
-                '-=0.8'
-            )
-            // 5. Particle Burst
-            .to(
-                particlesRef.current,
-                {
-                    scale: 1,
-                    opacity: 0.8,
-                    stagger: 0.03,
-                    duration: 1,
-                    ease: 'power2.out',
-                    onComplete: () => {
-                        gsap.to(particlesRef.current, {
-                            opacity: 0,
-                            y: () => gsap.utils.random(-70, 70), // Adjusted for smaller card
-                            x: () => gsap.utils.random(-70, 70),
-                            duration: 1.2,
-                            stagger: 0.03,
-                            ease: 'power1.in',
-                        });
-                    },
-                },
-                '-=1'
-            )
-            // 6. Light Ray Sweep
-            .to(
-                lightRayRef.current,
-                {
-                    x: '100%',
-                    opacity: 0.6,
-                    duration: 1.2,
-                    ease: 'power2.inOut',
-                },
-                '-=0.8'
-            )
-            // 7. Lens Flares
-            .to(
-                flareRefs.current,
-                {
-                    scale: 1,
-                    opacity: 0.5,
-                    rotate: () => gsap.utils.random(-45, 45),
-                    duration: 0.8,
-                    stagger: 0.1,
-                    ease: 'power2.out',
-                    onComplete: () => {
-                        gsap.to(flareRefs.current, {
-                            opacity: 0,
-                            duration: 0.5,
-                            ease: 'power1.in',
-                        });
-                    },
-                },
-                '-=0.6'
-            )
-            // 8. Card Tilt and Bounce
-            .to(
-                cardRef.current,
-                {
-                    rotationX: 10,
-                    rotationY: 10,
-                    duration: 0.4,
-                    ease: 'power2.out',
-                },
-                '+=0.2'
-            )
-            .to(
-                cardRef.current,
-                {
-                    rotationX: 0,
-                    rotationY: 0,
-                    scale: 1.05,
-                    duration: 0.4,
-                    ease: 'back.out(1.7)',
-                },
-                '-=0.2'
-            )
-            .to(
-                cardRef.current,
-                {
-                    scale: 1,
-                    duration: 0.3,
-                    ease: 'power2.in',
-                }
-            )
-            // 9. Blessing Text Fade-In
-            .to(
-                textRef.current,
-                {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.8,
-                    ease: 'power3.out',
-                },
-                '-=0.4'
-            )
-            // 10. Sparkle Effects
-            .to(
-                sparkleRefs.current,
-                {
-                    opacity: 0.9,
-                    duration: 0.5,
-                    stagger: 0.1,
-                    ease: 'power2.out',
-                    onComplete: () => {
-                        gsap.to(sparkleRefs.current, {
-                            opacity: 0,
-                            duration: 0.5,
-                            repeat: 2,
+                onComplete: () => {
+                    setShowGif(false); // Hide GIF
+                    // Start card animations
+                    tl
+                        // 1. Background Glow Pulse
+                        .to(backgroundGlowRef.current, {
+                            scale: 2,
+                            opacity: 0.3,
+                            duration: 2,
+                            ease: 'power2.out',
+                            repeat: 1,
                             yoyo: true,
-                            stagger: 0.1,
-                            ease: 'sine.inOut',
-                        });
+                        })
+                        // 2. Multiple Ripple Effects
+                        .to(
+                            rippleRefs.current,
+                            {
+                                scale: 10,
+                                opacity: 0,
+                                duration: 1.8,
+                                stagger: 0.2,
+                                ease: 'power2.out',
+                            },
+                            '-=1.8'
+                        )
+                        // 3. Card Fade-In and Scale
+                        .to(
+                            cardRef.current,
+                            {
+                                scale: 1,
+                                opacity: 1,
+                                rotationX: 0,
+                                duration: 1.4,
+                                ease: 'elastic.out(1, 0.5)',
+                            },
+                            '-=1.2'
+                        )
+                        // 4. Glowing Border
+                        .to(
+                            glowRef.current,
+                            {
+                                opacity: 0.9,
+                                duration: 1,
+                                repeat: 4,
+                                yoyo: true,
+                                ease: 'sine.inOut',
+                            },
+                            '-=0.8'
+                        )
+                        // 5. Particle Burst
+                        .to(
+                            particlesRef.current,
+                            {
+                                scale: 1,
+                                opacity: 0.8,
+                                stagger: 0.03,
+                                duration: 1,
+                                ease: 'power2.out',
+                                onComplete: () => {
+                                    gsap.to(particlesRef.current, {
+                                        opacity: 0,
+                                        y: () => gsap.utils.random(-70, 70),
+                                        x: () => gsap.utils.random(-70, 70),
+                                        duration: 1.2,
+                                        stagger: 0.03,
+                                        ease: 'power1.in',
+                                    });
+                                },
+                            },
+                            '-=1'
+                        )
+                        // 6. Light Ray Sweep
+                        .to(
+                            lightRayRef.current,
+                            {
+                                x: '100%',
+                                opacity: 0.6,
+                                duration: 1.2,
+                                ease: 'power2.inOut',
+                            },
+                            '-=0.8'
+                        )
+                        // 7. Lens Flares
+                        .to(
+                            flareRefs.current,
+                            {
+                                scale: 1,
+                                opacity: 0.5,
+                                rotate: () => gsap.utils.random(-45, 45),
+                                duration: 0.8,
+                                stagger: 0.1,
+                                ease: 'power2.out',
+                                onComplete: () => {
+                                    gsap.to(flareRefs.current, {
+                                        opacity: 0,
+                                        duration: 0.5,
+                                        ease: 'power1.in',
+                                    });
+                                },
+                            },
+                            '-=0.6'
+                        )
+                        // 8. Card Tilt and Bounce
+                        .to(
+                            cardRef.current,
+                            {
+                                rotationX: 10,
+                                rotationY: 10,
+                                duration: 0.4,
+                                ease: 'power2.out',
+                            },
+                            '+=0.2'
+                        )
+                        .to(
+                            cardRef.current,
+                            {
+                                rotationX: 0,
+                                rotationY: 0,
+                                scale: 1.05,
+                                duration: 0.4,
+                                ease: 'back.out(1.7)',
+                            },
+                            '-=0.2'
+                        )
+                        .to(
+                            cardRef.current,
+                            {
+                                scale: 1,
+                                duration: 0.3,
+                                ease: 'power2.in',
+                            }
+                        )
+                        // 9. Blessing Text Fade-In
+                        .to(
+                            textRef.current,
+                            {
+                                opacity: 1,
+                                y: 0,
+                                duration: 0.8,
+                                ease: 'power3.out',
+                            },
+                            '-=0.4'
+                        )
+                        // 10. Sparkle Effects
+                        .to(
+                            sparkleRefs.current,
+                            {
+                                opacity: 0.9,
+                                duration: 0.5,
+                                stagger: 0.1,
+                                ease: 'power2.out',
+                                onComplete: () => {
+                                    gsap.to(sparkleRefs.current, {
+                                        opacity: 0,
+                                        duration: 0.5,
+                                        repeat: 2,
+                                        yoyo: true,
+                                        stagger: 0.1,
+                                        ease: 'sine.inOut',
+                                    });
+                                },
+                            },
+                            '-=0.4'
+                        )
+                        // 11. Final Shake and Glow
+                        .to(
+                            cardRef.current,
+                            {
+                                x: () => gsap.utils.random(-12, 12),
+                                y: () => gsap.utils.random(-12, 12),
+                                rotation: () => gsap.utils.random(-6, 6),
+                                duration: 0.15,
+                                repeat: 4,
+                                yoyo: true,
+                                ease: 'power1.inOut',
+                            },
+                            '+=0.2'
+                        )
+                        .to(
+                            glowRef.current,
+                            {
+                                opacity: 0.4,
+                                duration: 1.2,
+                                repeat: -1,
+                                yoyo: true,
+                                ease: 'sine.inOut',
+                            },
+                            '-=0.6'
+                        );
+                },
+            });
+        } else {
+            // **** Option 2: GIF Plays Behind Card ****
+            // Start card animations immediately
+            tl
+                // 1. Background Glow Pulse
+                .to(backgroundGlowRef.current, {
+                    scale: 2,
+                    opacity: 0.3,
+                    duration: 2,
+                    ease: 'power2.out',
+                    repeat: 1,
+                    yoyo: true,
+                })
+                // 2. Multiple Ripple Effects
+                .to(
+                    rippleRefs.current,
+                    {
+                        scale: 10,
+                        opacity: 0,
+                        duration: 1.8,
+                        stagger: 0.2,
+                        ease: 'power2.out',
                     },
-                },
-                '-=0.4'
-            )
-            // 11. Final Shake and Glow
-            .to(
-                cardRef.current,
-                {
-                    x: () => gsap.utils.random(-12, 12),
-                    y: () => gsap.utils.random(-12, 12),
-                    rotation: () => gsap.utils.random(-6, 6),
-                    duration: 0.15,
-                    repeat: 4,
-                    yoyo: true,
-                    ease: 'power1.inOut',
-                },
-                '+=0.2'
-            )
-            .to(
-                glowRef.current,
-                {
-                    opacity: 0.4,
-                    duration: 1.2,
-                    repeat: -1,
-                    yoyo: true,
-                    ease: 'sine.inOut',
-                },
-                '-=0.6'
-            );
+                    '-=1.8'
+                )
+                // 3. Card Fade-In and Scale
+                .to(
+                    cardRef.current,
+                    {
+                        scale: 1,
+                        opacity: 1,
+                        rotationX: 0,
+                        duration: 1.4,
+                        ease: 'elastic.out(1, 0.5)',
+                    },
+                    '-=1.2'
+                )
+                // 4. Glowing Border
+                .to(
+                    glowRef.current,
+                    {
+                        opacity: 0.9,
+                        duration: 1,
+                        repeat: 4,
+                        yoyo: true,
+                        ease: 'sine.inOut',
+                    },
+                    '-=0.8'
+                )
+                // 5. Particle Burst
+                .to(
+                    particlesRef.current,
+                    {
+                        scale: 1,
+                        opacity: 0.8,
+                        stagger: 0.03,
+                        duration: 1,
+                        ease: 'power2.out',
+                        onComplete: () => {
+                            gsap.to(particlesRef.current, {
+                                opacity: 0,
+                                y: () => gsap.utils.random(-70, 70),
+                                x: () => gsap.utils.random(-70, 70),
+                                duration: 1.2,
+                                stagger: 0.03,
+                                ease: 'power1.in',
+                            });
+                        },
+                    },
+                    '-=1'
+                )
+                // 6. Light Ray Sweep
+                .to(
+                    lightRayRef.current,
+                    {
+                        x: '100%',
+                        opacity: 0.6,
+                        duration: 1.2,
+                        ease: 'power2.inOut',
+                    },
+                    '-=0.8'
+                )
+                // 7. Lens Flares
+                .to(
+                    flareRefs.current,
+                    {
+                        scale: 1,
+                        opacity: 0.5,
+                        rotate: () => gsap.utils.random(-45, 45),
+                        duration: 0.8,
+                        stagger: 0.1,
+                        ease: 'power2.out',
+                        onComplete: () => {
+                            gsap.to(flareRefs.current, {
+                                opacity: 0,
+                                duration: 0.5,
+                                ease: 'power1.in',
+                            });
+                        },
+                    },
+                    '-=0.6'
+                )
+                // 8. Card Tilt and Bounce
+                .to(
+                    cardRef.current,
+                    {
+                        rotationX: 10,
+                        rotationY: 10,
+                        duration: 0.4,
+                        ease: 'power2.out',
+                    },
+                    '+=0.2'
+                )
+                .to(
+                    cardRef.current,
+                    {
+                        rotationX: 0,
+                        rotationY: 0,
+                        scale: 1.05,
+                        duration: 0.4,
+                        ease: 'back.out(1.7)',
+                    },
+                    '-=0.2'
+                )
+                .to(
+                    cardRef.current,
+                    {
+                        scale: 1,
+                        duration: 0.3,
+                        ease: 'power2.in',
+                    }
+                )
+                // 9. Blessing Text Fade-In
+                .to(
+                    textRef.current,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.8,
+                        ease: 'power3.out',
+                    },
+                    '-=0.4'
+                )
+                // 10. Sparkle Effects
+                .to(
+                    sparkleRefs.current,
+                    {
+                        opacity: 0.9,
+                        duration: 0.5,
+                        stagger: 0.1,
+                        ease: 'power2.out',
+                        onComplete: () => {
+                            gsap.to(sparkleRefs.current, {
+                                opacity: 0,
+                                duration: 0.5,
+                                repeat: 2,
+                                yoyo: true,
+                                stagger: 0.1,
+                                ease: 'sine.inOut',
+                            });
+                        },
+                    },
+                    '-=0.4'
+                )
+                // 11. Final Shake and Glow
+                .to(
+                    cardRef.current,
+                    {
+                        x: () => gsap.utils.random(-12, 12),
+                        y: () => gsap.utils.random(-12, 12),
+                        rotation: () => gsap.utils.random(-6, 6),
+                        duration: 0.15,
+                        repeat: 4,
+                        yoyo: true,
+                        ease: 'power1.inOut',
+                    },
+                    '+=0.2'
+                )
+                .to(
+                    glowRef.current,
+                    {
+                        opacity: 0.4,
+                        duration: 1.2,
+                        repeat: -1,
+                        yoyo: true,
+                        ease: 'sine.inOut',
+                    },
+                    '-=0.6'
+                );
+        }
 
         // Cleanup on unmount
         return () => {
@@ -253,43 +459,78 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
             tl.kill();
             if (audioRef.current) {
                 audioRef.current.pause();
-                audioRef.current.currentTime = 0; // Reset to start
+                audioRef.current.currentTime = 0;
             }
         };
-    }, []);
+    }, [showGif]);
 
     return (
-        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/80 backdrop-blur-sm p-4">
+        <div
+            className="fixed inset-0 flex items-center justify-center z-50 bg-black/60 backdrop-blur-sm p-4 sm:p-6 pt-16 overflow-y-auto"
+            style={{ paddingTop: 'calc(4rem + env(safe-area-inset-top))' }}
+        >
+            {/* **** Option 2: GIF Background Behind Card **** */}
+            <div
+                className="absolute inset-0 z-0"
+                style={{
+                    backgroundImage: `url(${backgroundGif})`, // Use imported GIF
+                    // Fallback: Hosted GIF URL (uncomment for testing)
+                    // backgroundImage: `url(https://media.giphy.com/media/l0Iyl55kTeh71nTWw/giphy.gif)`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat',
+                    opacity: 0.5, // Dim GIF to keep card prominent
+                }}
+            />
+
+            {/* **** Option 1: GIF Plays Before Card Appears **** */}
+            {showGif && (
+                <div
+                    ref={gifRef}
+                    className="absolute inset-0 z-10"
+                    style={{
+                        backgroundImage: `url(${backgroundGif})`,
+                        // Fallback: Hosted GIF URL
+                        // backgroundImage: `url(https://media.giphy.com/media/l0Iyl55kTeh71nTWw/giphy.gif)`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        backgroundRepeat: 'no-repeat',
+                    }}
+                />
+            )}
+
             {/* Background Glow */}
             <div
                 ref={backgroundGlowRef}
-                className="absolute inset-0 bg-gradient-radial from-[#4facfe]/20 to-transparent"
+                className="absolute inset-0 bg-gradient-radial from-[#4facfe]/20 to-transparent z-5"
             />
 
-            <div className="relative w-full max-w-sm inline-block">
+            <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md inline-block z-20">
                 {/* NFT Card */}
                 <div
                     ref={cardRef}
-                    className="relative bg-[#1a1e3b] rounded-xl p-3 border border-[#4facfe]/30 shadow-2xl transform-gpu"
+                    className="relative bg-[#1a1e3b] rounded-xl p-1.5 sm:p-2.5 border border-[#4facfe]/30 shadow-2xl transform-gpu"
                     style={{ transformStyle: 'preserve-3d', display: 'inline-block' }}
                 >
-                    {/* Close Button (Attached to Card) */}
+                    {/* Close Button */}
                     <button
                         onClick={() => {
-                            console.log('Close button clicked'); // Debug: Confirm click
+                            console.log('Close button clicked');
                             onClose();
                         }}
-                        className="absolute top-2 right-2 text-gray-300 hover:text-white z-20"
+                        className="absolute top-1.5 sm:top-2 right-1.5 sm:right-2 text-gray-300 hover:text-white z-20"
                     >
-                        <X className="w-5 h-5" />
+                        <X className="w-4 sm:w-5 h-4 sm:h-5" />
                     </button>
 
                     {/* Multiple Ripple Effects */}
                     {Array.from({ length: 3 }).map((_, i) => (
                         <div
                             key={`ripple-${i}`}
-                            ref={(el) => (rippleRefs.current[i] = el!)}
-                            className="absolute top-1/2 left-1/2 w-16 h-16 bg-[#4facfe]/30 rounded-full transform -translate-x-1/2 -translate-y-1/2"
+                            ref={(el) => {
+                                if (el) rippleRefs.current[i] = el;
+                            }}
+                            className="absolute top-1/2 left-1/2 w-11 sm:w-14 h-11 sm:h-14 bg-[#4facfe]/30 rounded-full transform -translate-x-1/2 -translate-y-1/2"
                             style={{ opacity: 0.5 - i * 0.1 }}
                         />
                     ))}
@@ -297,7 +538,7 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     {/* Glowing Border */}
                     <div
                         ref={glowRef}
-                        className="absolute inset-0 rounded-xl shadow-[0_0_25px_rgba(79,172,254,0.7)] mix-blend-screen"
+                        className="absolute inset-0 rounded-xl shadow-[0_0_18px_rgba(79,172,254,0.7)] sm:shadow-[0_0_22px_rgba(79,172,254,0.7)] mix-blend-screen"
                     />
 
                     {/* Light Ray Sweep */}
@@ -311,13 +552,15 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                         <img
                             src={imageUrl}
                             alt="NFT"
-                            className="w-full rounded-lg mb-3"
+                            className="w-full rounded-lg mb-1.5 sm:mb-2.5"
                             style={{ maxWidth: '100%', height: 'auto' }}
                             onError={() => console.error('Failed to load image:', imageUrl)}
                         />
                         <div ref={textRef} className="text-center">
-                            <h3 className="text-xl font-bold text-[#4facfe] mb-2">Blessing Minted!</h3>
-                            <p className="text-lg text-white">
+                            <h3 className="text-sm sm:text-lg md:text-xl font-bold text-[#4facfe] mb-1 sm:mb-1.5">
+                                Blessing Minted!
+                            </h3>
+                            <p className="text-xs sm:text-sm md:text-base text-white">
                                 You received: <span className="text-[#9d71ea]">{blessing}</span>
                             </p>
                         </div>
@@ -327,15 +570,17 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     {Array.from({ length: 30 }).map((_, i) => (
                         <div
                             key={`particle-${i}`}
-                            ref={(el) => (particlesRef.current[i] = el!)}
+                            ref={(el) => {
+                                if (el) particlesRef.current[i] = el;
+                            }}
                             className="absolute rounded-full"
                             style={{
-                                width: `${Math.random() * 3 + 2}px`,
-                                height: `${Math.random() * 3 + 2}px`,
+                                width: `${Math.random() * 1.8 + 0.9}px`,
+                                height: `${Math.random() * 1.8 + 0.9}px`,
                                 background: i % 3 === 0 ? '#4facfe' : i % 3 === 1 ? '#9d71ea' : '#ffffff',
                                 top: `${Math.random() * 100}%`,
                                 left: `${Math.random() * 100}%`,
-                                boxShadow: `0 0 5px ${i % 3 === 0
+                                boxShadow: `0 0 3.6px sm:0_0_4.5px ${i % 3 === 0
                                     ? 'rgba(79,172,254,0.9)'
                                     : i % 3 === 1
                                         ? 'rgba(157,113,234,0.9)'
@@ -350,14 +595,16 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     {Array.from({ length: 5 }).map((_, i) => (
                         <div
                             key={`flare-${i}`}
-                            ref={(el) => (flareRefs.current[i] = el!)}
-                            className="absolute w-2 h-32 bg-gradient-to-b from-[#4facfe]/80 to-transparent"
+                            ref={(el) => {
+                                if (el) flareRefs.current[i] = el;
+                            }}
+                            className="absolute w-1.8 sm:w-2 h-18 sm:h-22 md:h-29 bg-gradient-to-b from-[#4facfe]/80 to-transparent"
                             style={{
                                 top: '50%',
                                 left: '50%',
                                 transform: `translate(-50%, -50%) rotate(${i * 72}deg)`,
                                 transformOrigin: 'center',
-                                filter: 'blur(3px)',
+                                filter: 'blur(1.8px) sm:blur(2.7px)',
                                 willChange: 'transform, opacity',
                             }}
                         />
@@ -367,12 +614,14 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     {Array.from({ length: 10 }).map((_, i) => (
                         <div
                             key={`sparkle-${i}`}
-                            ref={(el) => (sparkleRefs.current[i] = el!)}
-                            className="absolute w-3 h-3 rounded-full bg-white"
+                            ref={(el) => {
+                                if (el) sparkleRefs.current[i] = el;
+                            }}
+                            className="absolute w-1.8 sm:w-2.7 h-1.8 sm:h-2.7 rounded-full bg-white"
                             style={{
                                 top: `${Math.random() * 100}%`,
                                 left: `${Math.random() * 100}%`,
-                                boxShadow: '0 0 6px rgba(255,255,255,0.9)',
+                                boxShadow: '0 0 3.6px sm:0_0_5.4px rgba(255,255,255,0.9)',
                                 willChange: 'opacity',
                             }}
                         />
