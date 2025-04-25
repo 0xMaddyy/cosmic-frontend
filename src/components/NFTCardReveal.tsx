@@ -1,0 +1,386 @@
+import React, { useEffect, useRef } from 'react';
+import { X } from 'lucide-react';
+import { gsap } from 'gsap';
+import KingErebus from '../images/Voidbeast_Kings/KingErebus.png';
+import aquaSound from '../images/aquaSound.mp3'; // Assumed local sound file
+
+interface NFTCardRevealProps {
+    blessing: string; // e.g., "10%", "Free Mint"
+    imageUrl?: string; // NFT image URL (optional, defaults to KingErebus)
+    onClose: () => void; // Callback to dismiss the reveal
+}
+
+const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
+    blessing,
+    imageUrl = KingErebus, // Use imported image
+    onClose,
+}) => {
+    const cardRef = useRef<HTMLDivElement>(null);
+    const rippleRefs = useRef<HTMLDivElement[]>([]);
+    const particlesRef = useRef<HTMLDivElement[]>([]);
+    const glowRef = useRef<HTMLDivElement>(null);
+    const lightRayRef = useRef<HTMLDivElement>(null);
+    const textRef = useRef<HTMLDivElement>(null);
+    const backgroundGlowRef = useRef<HTMLDivElement>(null);
+    const flareRefs = useRef<HTMLDivElement[]>([]);
+    const sparkleRefs = useRef<HTMLDivElement[]>([]);
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+
+    useEffect(() => {
+        console.log('NFTCardReveal mounted'); // Debug: Confirm component mounts
+        console.log('Refs:', { cardRef: cardRef.current }); // Debug: Check refs
+
+        if (!cardRef.current) {
+            console.error('Card ref is null');
+            return;
+        }
+
+        // Initialize Audio
+        audioRef.current = new Audio(aquaSound); // Use local sound file
+        // Fallback: Hosted sound URL (uncomment for testing)
+        // audioRef.current = new Audio('https://freesound.org/data/previews/614/614095_2281047-lq.mp3');
+        audioRef.current.volume = 0.5; // Soft volume
+        audioRef.current.play().catch((error) => {
+            console.warn('Audio playback failed:', error.message);
+            console.log('Audio may require user interaction due to browser autoplay policies.');
+        });
+
+        // GSAP Animation Timeline
+        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+        // Initial Setup
+        gsap.set(cardRef.current, { scale: 0, opacity: 0, rotationX: 90 });
+        gsap.set(rippleRefs.current, { scale: 0, opacity: 0.5 });
+        gsap.set(glowRef.current, { opacity: 0 });
+        gsap.set(lightRayRef.current, { x: '-100%', opacity: 0 });
+        gsap.set(textRef.current, { opacity: 0, y: 20 });
+        gsap.set(particlesRef.current, { scale: 0, opacity: 0 });
+        gsap.set(backgroundGlowRef.current, { scale: 0, opacity: 0 });
+        gsap.set(flareRefs.current, { scale: 0, opacity: 0 });
+        gsap.set(sparkleRefs.current, { opacity: 0 });
+
+        // Animation Sequence
+        tl
+            // 1. Background Glow Pulse
+            .to(backgroundGlowRef.current, {
+                scale: 2,
+                opacity: 0.3,
+                duration: 2,
+                ease: 'power2.out',
+                repeat: 1,
+                yoyo: true,
+            })
+            // 2. Multiple Ripple Effects
+            .to(
+                rippleRefs.current,
+                {
+                    scale: 10,
+                    opacity: 0,
+                    duration: 1.8,
+                    stagger: 0.2,
+                    ease: 'power2.out',
+                },
+                '-=1.8'
+            )
+            // 3. Card Fade-In and Scale
+            .to(
+                cardRef.current,
+                {
+                    scale: 1,
+                    opacity: 1,
+                    rotationX: 0,
+                    duration: 1.4,
+                    ease: 'elastic.out(1, 0.5)',
+                },
+                '-=1.2'
+            )
+            // 4. Glowing Border
+            .to(
+                glowRef.current,
+                {
+                    opacity: 0.9,
+                    duration: 1,
+                    repeat: 4,
+                    yoyo: true,
+                    ease: 'sine.inOut',
+                },
+                '-=0.8'
+            )
+            // 5. Particle Burst
+            .to(
+                particlesRef.current,
+                {
+                    scale: 1,
+                    opacity: 0.8,
+                    stagger: 0.03,
+                    duration: 1,
+                    ease: 'power2.out',
+                    onComplete: () => {
+                        gsap.to(particlesRef.current, {
+                            opacity: 0,
+                            y: () => gsap.utils.random(-70, 70), // Adjusted for smaller card
+                            x: () => gsap.utils.random(-70, 70),
+                            duration: 1.2,
+                            stagger: 0.03,
+                            ease: 'power1.in',
+                        });
+                    },
+                },
+                '-=1'
+            )
+            // 6. Light Ray Sweep
+            .to(
+                lightRayRef.current,
+                {
+                    x: '100%',
+                    opacity: 0.6,
+                    duration: 1.2,
+                    ease: 'power2.inOut',
+                },
+                '-=0.8'
+            )
+            // 7. Lens Flares
+            .to(
+                flareRefs.current,
+                {
+                    scale: 1,
+                    opacity: 0.5,
+                    rotate: () => gsap.utils.random(-45, 45),
+                    duration: 0.8,
+                    stagger: 0.1,
+                    ease: 'power2.out',
+                    onComplete: () => {
+                        gsap.to(flareRefs.current, {
+                            opacity: 0,
+                            duration: 0.5,
+                            ease: 'power1.in',
+                        });
+                    },
+                },
+                '-=0.6'
+            )
+            // 8. Card Tilt and Bounce
+            .to(
+                cardRef.current,
+                {
+                    rotationX: 10,
+                    rotationY: 10,
+                    duration: 0.4,
+                    ease: 'power2.out',
+                },
+                '+=0.2'
+            )
+            .to(
+                cardRef.current,
+                {
+                    rotationX: 0,
+                    rotationY: 0,
+                    scale: 1.05,
+                    duration: 0.4,
+                    ease: 'back.out(1.7)',
+                },
+                '-=0.2'
+            )
+            .to(
+                cardRef.current,
+                {
+                    scale: 1,
+                    duration: 0.3,
+                    ease: 'power2.in',
+                }
+            )
+            // 9. Blessing Text Fade-In
+            .to(
+                textRef.current,
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    ease: 'power3.out',
+                },
+                '-=0.4'
+            )
+            // 10. Sparkle Effects
+            .to(
+                sparkleRefs.current,
+                {
+                    opacity: 0.9,
+                    duration: 0.5,
+                    stagger: 0.1,
+                    ease: 'power2.out',
+                    onComplete: () => {
+                        gsap.to(sparkleRefs.current, {
+                            opacity: 0,
+                            duration: 0.5,
+                            repeat: 2,
+                            yoyo: true,
+                            stagger: 0.1,
+                            ease: 'sine.inOut',
+                        });
+                    },
+                },
+                '-=0.4'
+            )
+            // 11. Final Shake and Glow
+            .to(
+                cardRef.current,
+                {
+                    x: () => gsap.utils.random(-12, 12),
+                    y: () => gsap.utils.random(-12, 12),
+                    rotation: () => gsap.utils.random(-6, 6),
+                    duration: 0.15,
+                    repeat: 4,
+                    yoyo: true,
+                    ease: 'power1.inOut',
+                },
+                '+=0.2'
+            )
+            .to(
+                glowRef.current,
+                {
+                    opacity: 0.4,
+                    duration: 1.2,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: 'sine.inOut',
+                },
+                '-=0.6'
+            );
+
+        // Cleanup on unmount
+        return () => {
+            console.log('NFTCardReveal unmounted');
+            tl.kill();
+            if (audioRef.current) {
+                audioRef.current.pause();
+                audioRef.current.currentTime = 0; // Reset to start
+            }
+        };
+    }, []);
+
+    return (
+        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/80 backdrop-blur-sm p-4">
+            {/* Background Glow */}
+            <div
+                ref={backgroundGlowRef}
+                className="absolute inset-0 bg-gradient-radial from-[#4facfe]/20 to-transparent"
+            />
+
+            <div className="relative w-full max-w-sm inline-block">
+                {/* NFT Card */}
+                <div
+                    ref={cardRef}
+                    className="relative bg-[#1a1e3b] rounded-xl p-3 border border-[#4facfe]/30 shadow-2xl transform-gpu"
+                    style={{ transformStyle: 'preserve-3d', display: 'inline-block' }}
+                >
+                    {/* Close Button (Attached to Card) */}
+                    <button
+                        onClick={() => {
+                            console.log('Close button clicked'); // Debug: Confirm click
+                            onClose();
+                        }}
+                        className="absolute top-2 right-2 text-gray-300 hover:text-white z-20"
+                    >
+                        <X className="w-5 h-5" />
+                    </button>
+
+                    {/* Multiple Ripple Effects */}
+                    {Array.from({ length: 3 }).map((_, i) => (
+                        <div
+                            key={`ripple-${i}`}
+                            ref={(el) => (rippleRefs.current[i] = el!)}
+                            className="absolute top-1/2 left-1/2 w-16 h-16 bg-[#4facfe]/30 rounded-full transform -translate-x-1/2 -translate-y-1/2"
+                            style={{ opacity: 0.5 - i * 0.1 }}
+                        />
+                    ))}
+
+                    {/* Glowing Border */}
+                    <div
+                        ref={glowRef}
+                        className="absolute inset-0 rounded-xl shadow-[0_0_25px_rgba(79,172,254,0.7)] mix-blend-screen"
+                    />
+
+                    {/* Light Ray Sweep */}
+                    <div
+                        ref={lightRayRef}
+                        className="absolute inset-0 bg-gradient-to-r from-transparent via-[#4facfe]/60 to-transparent mix-blend-screen"
+                    />
+
+                    {/* Card Content */}
+                    <div className="relative z-10 backface-hidden">
+                        <img
+                            src={imageUrl}
+                            alt="NFT"
+                            className="w-full rounded-lg mb-3"
+                            style={{ maxWidth: '100%', height: 'auto' }}
+                            onError={() => console.error('Failed to load image:', imageUrl)}
+                        />
+                        <div ref={textRef} className="text-center">
+                            <h3 className="text-xl font-bold text-[#4facfe] mb-2">Blessing Minted!</h3>
+                            <p className="text-lg text-white">
+                                You received: <span className="text-[#9d71ea]">{blessing}</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Particles */}
+                    {Array.from({ length: 30 }).map((_, i) => (
+                        <div
+                            key={`particle-${i}`}
+                            ref={(el) => (particlesRef.current[i] = el!)}
+                            className="absolute rounded-full"
+                            style={{
+                                width: `${Math.random() * 3 + 2}px`,
+                                height: `${Math.random() * 3 + 2}px`,
+                                background: i % 3 === 0 ? '#4facfe' : i % 3 === 1 ? '#9d71ea' : '#ffffff',
+                                top: `${Math.random() * 100}%`,
+                                left: `${Math.random() * 100}%`,
+                                boxShadow: `0 0 5px ${i % 3 === 0
+                                    ? 'rgba(79,172,254,0.9)'
+                                    : i % 3 === 1
+                                        ? 'rgba(157,113,234,0.9)'
+                                        : 'rgba(255,255,255,0.9)'
+                                    }`,
+                                willChange: 'transform, opacity',
+                            }}
+                        />
+                    ))}
+
+                    {/* Lens Flares */}
+                    {Array.from({ length: 5 }).map((_, i) => (
+                        <div
+                            key={`flare-${i}`}
+                            ref={(el) => (flareRefs.current[i] = el!)}
+                            className="absolute w-2 h-32 bg-gradient-to-b from-[#4facfe]/80 to-transparent"
+                            style={{
+                                top: '50%',
+                                left: '50%',
+                                transform: `translate(-50%, -50%) rotate(${i * 72}deg)`,
+                                transformOrigin: 'center',
+                                filter: 'blur(3px)',
+                                willChange: 'transform, opacity',
+                            }}
+                        />
+                    ))}
+
+                    {/* Sparkles */}
+                    {Array.from({ length: 10 }).map((_, i) => (
+                        <div
+                            key={`sparkle-${i}`}
+                            ref={(el) => (sparkleRefs.current[i] = el!)}
+                            className="absolute w-3 h-3 rounded-full bg-white"
+                            style={{
+                                top: `${Math.random() * 100}%`,
+                                left: `${Math.random() * 100}%`,
+                                boxShadow: '0 0 6px rgba(255,255,255,0.9)',
+                                willChange: 'opacity',
+                            }}
+                        />
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default NFTCardReveal;

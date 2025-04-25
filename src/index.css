@@ -259,3 +259,12 @@ html {
   background-size: cover;
   background-position: center;
 }
+
+/* In your global CSS or Tailwind config */
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.transform-gpu {
+  transform: translate3d(0, 0, 0);
+}

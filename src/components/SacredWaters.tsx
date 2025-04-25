@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Droplet, Wallet, Info, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { motion } from 'framer-motion';
-import waterfountain from '../images/waterfountain.gif'; // Import the GIF
+import waterfountain from '../images/waterfountain.gif'; // Imported GIF
+import NFTCardReveal from './NFTCardReveal'; // Import the reveal component
 
 type BlessingType = '10%' | '20%' | '30%' | '40%' | '50%' | '75%' | '100%' | 'Free Mint';
 
@@ -63,6 +64,21 @@ const SacredWaters = () => {
         }, 2000);
     };
 
+    // New function for instant test mint
+    const handleTestMint = () => {
+        const availableBlessings = BLESSING_DISTRIBUTION
+            .filter(b => b.count < b.total)
+            .map(b => b.type);
+        const randomBlessing = availableBlessings[
+            Math.floor(Math.random() * availableBlessings.length)
+        ];
+        setMintResult({ blessing: randomBlessing });
+    };
+
+    const handleCloseReveal = () => {
+        setMintResult(null); // Clear mintResult to hide the reveal
+    };
+
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
             const target = e.target as HTMLElement;
@@ -83,7 +99,7 @@ const SacredWaters = () => {
                     <div
                         className="absolute inset-0 bg-cover bg-center mix-blend-screen opacity-35 will-change-transform"
                         style={{
-                            backgroundImage: `url(${waterfountain})`, // Use imported GIF
+                            backgroundImage: `url(${waterfountain})`,
                             backgroundSize: 'cover',
                             backgroundRepeat: 'no-repeat',
                         }}
@@ -562,118 +578,27 @@ const SacredWaters = () => {
                         </>
                     )}
 
-                    {mintResult && (
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="bg-[#1a1e3b] rounded-lg p-8 mb-12 text-center border border-[#4facfe]/30 relative overflow-hidden"
+                    {/* New Test Mint Button */}
+                    <div className="text-center mb-10">
+                        <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={handleTestMint}
+                            className="flex items-center justify-center bg-gradient-to-r from-[#22c55e] to-[#16a34a] text-white px-8 py-3 rounded-md font-medium transition-all mx-auto shadow-lg hover:shadow-[#22c55e]/30"
                         >
-                            <div className="absolute inset-0 overflow-hidden">
-                                <motion.div
-                                    className="absolute top-1/2 left-1/2 w-full h-full bg-gradient-radial from-[#4facfe]/20 via-transparent to-transparent rounded-full"
-                                    style={{
-                                        transform: 'translate(-50%, -50%)',
-                                    }}
-                                    animate={{
-                                        scale: [1, 1.5],
-                                        opacity: [0.2, 0],
-                                    }}
-                                    transition={{
-                                        duration: 3,
-                                        repeat: Infinity,
-                                        ease: 'easeOut',
-                                    }}
-                                />
+                            <Sparkles className="mr-2 w-5 h-5" />
+                            Test Mint (Instant)
+                        </motion.button>
+                    </div>
 
-                                {Array.from({ length: 20 }).map((_, i) => (
-                                    <motion.div
-                                        key={`blessing-sparkle-${i}`}
-                                        className="absolute rounded-full will-change-transform-opacity"
-                                        style={{
-                                            width: `${Math.random() * 4 + 2}px`,
-                                            height: `${Math.random() * 4 + 2}px`,
-                                            top: `${Math.random() * 100}%`,
-                                            left: `${Math.random() * 100}%`,
-                                            background: Math.random() > 0.5 ? '#9d71ea' : '#4facfe',
-                                            boxShadow: `0 0 ${Math.random() * 4 + 2}px ${Math.random() > 0.5 ? 'rgba(157, 113, 234, 0.8)' : 'rgba(79, 172, 254, 0.8)'
-                                                }`,
-                                        }}
-                                        animate={{
-                                            y: [0, Math.random() * -30 - 10],
-                                            x: [0, Math.random() * 20 - 10],
-                                            opacity: [0, 0.9, 0],
-                                            scale: [1, 1.2],
-                                        }}
-                                        transition={{
-                                            duration: Math.random() * 3 + 2,
-                                            repeat: Infinity,
-                                            delay: Math.random() * 2,
-                                            ease: 'easeOut',
-                                        }}
-                                    />
-                                ))}
-                            </div>
-
-                            <div className="relative z-10 mb-6">
-                                <Sparkles className="w-12 h-12 text-[#4facfe] mx-auto mb-4" />
-                                <h3 className="text-2xl font-bold text-[#4facfe] mb-2">Blessing Received!</h3>
-                                <p className="text-xl text-white mb-2">
-                                    You received a <span className="text-[#4facfe]">{mintResult.blessing}</span>!
-                                </p>
-                                <p className="text-gray-300 mb-4">
-                                    {mintResult.blessing === 'Free Mint'
-                                        ? "You've been blessed with a free Parent NFT mint!"
-                                        : `Your token yield increases by ${mintResult.blessing} or breeding time is reduced by ${mintResult.blessing}`}
-                                </p>
-                                <div className="flex justify-center gap-4 mt-6">
-                                    <motion.button
-                                        whileHover={{ scale: 1.05 }}
-                                        whileTap={{ scale: 0.95 }}
-                                        className="bg-[#4facfe] hover:bg-[#5fb6ff] text-white px-6 py-3 rounded-md relative overflow-hidden group"
-                                    >
-                                        <span className="relative z-10">Apply Blessing</span>
-                                        <motion.div
-                                            className="absolute inset-0 opacity-0 group-hover:opacity-30"
-                                            style={{
-                                                backgroundImage: 'linear-gradient(to right, transparent, rgba(255, 255, 255, 0.3) 50%, transparent 100%)',
-                                                backgroundSize: '200% 100%',
-                                            }}
-                                            animate={{
-                                                backgroundPosition: ['0% 0%', '100% 0%'],
-                                            }}
-                                            transition={{
-                                                duration: 1.5,
-                                                repeat: Infinity,
-                                                ease: 'linear',
-                                            }}
-                                        />
-                                    </motion.button>
-
-                                    <motion.button
-                                        whileHover={{ scale: 1.05 }}
-                                        whileTap={{ scale: 0.95 }}
-                                        className="bg-[#9d71ea] hover:bg-[#a87df0] text-white px-6 py-3 rounded-md relative overflow-hidden group"
-                                    >
-                                        <span className="relative z-10">Sell on Marketplace</span>
-                                        <motion.div
-                                            className="absolute inset-0 opacity-0 group-hover:opacity-30"
-                                            style={{
-                                                backgroundImage: 'linear-gradient(to right, transparent, rgba(255, 255, 255, 0.3) 50%, transparent 100%)',
-                                                backgroundSize: '200% 100%',
-                                            }}
-                                            animate={{
-                                                backgroundPosition: ['0% 0%', '100% 0%'],
-                                            }}
-                                            transition={{
-                                                duration: 1.5,
-                                                repeat: Infinity,
-                                                ease: 'linear',
-                                            }}
-                                        />
-                                    </motion.button>
-                                </div>
-                            </div>
-                        </motion.div>
+                    {/* NFTCardReveal */}
+                    {mintResult && (
+                        <NFTCardReveal
+                            blessing={mintResult.blessing}
+                            onClose={handleCloseReveal}
+                        // Optional: Replace with actual NFT image URL
+                        // imageUrl="https://your-nft-image-url.com/image.jpg"
+                        />
                     )}
                 </div>
             </main>
