@@ -3,7 +3,8 @@ import { X } from 'lucide-react';
 import { gsap } from 'gsap';
 import KingErebus from '../images/Voidbeast_Kings/KingErebus.png';
 import aquaSound from '../images/aquaSound.mp3'; // Corrected import
-import backgroundGif from '../images/backgroundGif.mp4'; // Assumed local GIF
+import backgroundGif from '../images/backgroundGif.mp4'; // Local GIF
+
 
 interface NFTCardRevealProps {
     blessing: string; // e.g., "10%", "Free Mint"
@@ -26,12 +27,13 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
     const flareRefs = useRef<HTMLDivElement[]>([]);
     const sparkleRefs = useRef<HTMLDivElement[]>([]);
     const audioRef = useRef<HTMLAudioElement | null>(null);
-    const gifRef = useRef<HTMLDivElement>(null); // For Option 1
+    const gifRef = useRef<HTMLImageElement>(null); // For Option 1
     const [showGif, setShowGif] = useState(true); // For Option 1
+    const [gifError, setGifError] = useState(false); // Handle GIF load failure
 
     useEffect(() => {
         console.log('NFTCardReveal mounted');
-        console.log('Refs:', { cardRef: cardRef.current });
+        console.log('Refs:', { cardRef: cardRef.current, gifRef: gifRef.current });
 
         if (!cardRef.current) {
             console.error('Card ref is null');
@@ -63,7 +65,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
         gsap.set(sparkleRefs.current, { opacity: 0 });
 
         // **** Option 1: GIF Plays Before Card Appears ****
-        // Show GIF for 2 seconds, then fade out and start card animations
         if (showGif && gifRef.current) {
             gsap.set(gifRef.current, { opacity: 1 });
             gsap.to(gifRef.current, {
@@ -466,35 +467,35 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
 
     return (
         <div
-            className="fixed inset-0 flex items-center justify-center z-50 bg-black/60 backdrop-blur-sm p-4 sm:p-6 pt-16 overflow-y-auto"
+            className="fixed inset-0 flex items-center justify-center z-50 bg-black/40 backdrop-blur-sm p-4 sm:p-6 pt-16 overflow-y-auto"
             style={{ paddingTop: 'calc(4rem + env(safe-area-inset-top))' }}
         >
             {/* **** Option 2: GIF Background Behind Card **** */}
-            <div
-                className="absolute inset-0 z-0"
-                style={{
-                    backgroundImage: `url(${backgroundGif})`, // Use imported GIF
-                    // Fallback: Hosted GIF URL (uncomment for testing)
-                    // backgroundImage: `url(https://media.giphy.com/media/l0Iyl55kTeh71nTWw/giphy.gif)`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                    backgroundRepeat: 'no-repeat',
-                    opacity: 0.5, // Dim GIF to keep card prominent
+            <img
+                src={backgroundGif}
+                // Fallback: Hosted GIF URL (uncomment for testing)
+                // src={gifError ? fallbackImage : 'https://media.giphy.com/media/l0Iyl55kTeh71nTWw/giphy.gif'}
+                alt="Background animation"
+                className="absolute inset-0 z-0 w-full h-full object-cover"
+                style={{ opacity: 0.6 }} // Slightly brighter than before
+                onError={() => {
+                    console.error('Failed to load GIF, using fallback image');
+                    setGifError(true);
                 }}
             />
 
             {/* **** Option 1: GIF Plays Before Card Appears **** */}
             {showGif && (
-                <div
+                <img
                     ref={gifRef}
-                    className="absolute inset-0 z-10"
-                    style={{
-                        backgroundImage: `url(${backgroundGif})`,
-                        // Fallback: Hosted GIF URL
-                        // backgroundImage: `url(https://media.giphy.com/media/l0Iyl55kTeh71nTWw/giphy.gif)`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        backgroundRepeat: 'no-repeat',
+                    src={backgroundGif}
+                    // Fallback: Hosted GIF URL
+                    // src={gifError ? fallbackImage : 'https://media.giphy.com/media/l0Iyl55kTeh71nTWw/giphy.gif'}
+                    alt="Intro animation"
+                    className="absolute inset-0 z-10 w-full h-full object-cover"
+                    onError={() => {
+                        console.error('Failed to load GIF, using fallback image');
+                        setGifError(true);
                     }}
                 />
             )}
