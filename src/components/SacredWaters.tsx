@@ -512,8 +512,8 @@ const SacredWaters = () => {
                                 onClick={() => setShowModal(true)}
                                 disabled={!hasSufficientBalance}
                                 className={`relative px-8 py-4 rounded-lg font-medium text-lg transition-all shadow-lg overflow-hidden group mt-10 mx-auto block ${!hasSufficientBalance
-                                        ? 'bg-gray-600 cursor-not-allowed'
-                                        : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
+                                    ? 'bg-gray-600 cursor-not-allowed'
+                                    : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
                                     }`}
                             >
                                 <span className="relative z-10 flex items-center justify-center">
@@ -743,8 +743,8 @@ const SacredWaters = () => {
                                 onClick={handleMint}
                                 disabled={isMinting}
                                 className={`flex-1 px-4 py-3 rounded font-medium transition-colors relative overflow-hidden group ${isMinting
-                                        ? 'bg-[#4facfe]/50 cursor-not-allowed'
-                                        : 'bg-gradient-to-r from-[#9d71ea] to-[#4facfe] hover:from-[#a87df0] hover:to-[#5fb6ff]'
+                                    ? 'bg-[#4facfe]/50 cursor-not-allowed'
+                                    : 'bg-gradient-to-r from-[#9d71ea] to-[#4facfe] hover:from-[#a87df0] hover:to-[#5fb6ff]'
                                     }`}
                             >
                                 <span className="relative z-10">
@@ -804,7 +804,7 @@ const SacredWaters = () => {
                     <div className="text-center">
                         <h3 className="text-lg font-semibold text-[#4facfe] mb-2">Sacred Waters</h3>
                         <p className="text-gray-400 text-sm max-w-2xl mx-auto">
-                            The ancient source of mystical blessings. Burn a PRO Pass to receive your boon.
+                            Dip into the Sacred Waters to Claim your Blessing
                         </p>
                     </div>
                 </div>

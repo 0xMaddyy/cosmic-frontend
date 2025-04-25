@@ -3,7 +3,8 @@ import { X } from 'lucide-react';
 import { gsap } from 'gsap';
 import KingErebus from '../images/Voidbeast_Kings/KingErebus.png';
 import aquaSound from '../images/aquaSound.mp3'; // Corrected import
-import backgroundGif from '../images/backgroundGif.mp4'; // Local GIF
+import backgroundGif from '../images/backgroundGif.gif'; // Local GIF
+import ten from "../images/Blessing/ten.png"
 
 
 interface NFTCardRevealProps {
@@ -14,7 +15,7 @@ interface NFTCardRevealProps {
 
 const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
     blessing,
-    imageUrl = KingErebus,
+    imageUrl = ten,
     onClose,
 }) => {
     const cardRef = useRef<HTMLDivElement>(null);
@@ -506,7 +507,7 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                 className="absolute inset-0 bg-gradient-radial from-[#4facfe]/20 to-transparent z-5"
             />
 
-            <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md inline-block z-20">
+            <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md inline-block z-20 max-h-[70%]">
                 {/* NFT Card */}
                 <div
                     ref={cardRef}
