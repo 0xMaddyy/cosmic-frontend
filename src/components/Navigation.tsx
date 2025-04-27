@@ -1,15 +1,47 @@
-import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Menu, X, ChevronDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { PopupNotification } from './PopupNotification';
 
-export const Navigation = () => {
+export const Navigation: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
+  const [isClansOpen, setIsClansOpen] = useState(false);
+  const [isFAQOpen, setIsFAQOpen] = useState(false);
+  const [isMobileClansOpen, setIsMobileClansOpen] = useState(false);
+  const [isMobileFAQOpen, setIsMobileFAQOpen] = useState(false);
   const location = useLocation();
+  const navRef = useRef<HTMLDivElement>(null);
+
+  // Close mobile menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  // Close mobile menu when route changes
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
+
+  const toggleMobileClans = () => {
+    setIsMobileClansOpen(!isMobileClansOpen);
+  };
+
+  const toggleMobileFAQ = () => {
+    setIsMobileFAQOpen(!isMobileFAQOpen);
   };
 
   const handleComingSoon = (e: React.MouseEvent) => {
@@ -23,70 +55,310 @@ export const Navigation = () => {
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-gray-900/90 backdrop-blur-md border-b border-indigo-500/20">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-gray-900/90 backdrop-blur-md border-b border-indigo-500/20" ref={navRef}>
       <PopupNotification show={showPopup} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center">
-            <div className="flex-shrink-0">
-              <Link to="/" className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">
-                Cosmic Capybaras
-              </Link>
-            </div>
+          {/* Logo */}
+          <div className="flex-shrink-0 flex items-center">
+            <Link
+              to="/"
+              className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 hover:from-indigo-300 hover:to-purple-300 transition-all"
+            >
+              Cosmic Capybaras
+            </Link>
           </div>
-          <div className="hidden md:block">
-            <div className="ml-20 flex items-center text-center space-x-5">
-              <Link to="/" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Home</Link>
-              <Link to="/about" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/about') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>About</Link>
-              <Link to="/lore" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/lore') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Lore</Link>
-              <Link to="/pro-pass" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/pro-pass') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Pro Pass</Link>
-              <Link to="/clans" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/clans') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Capybara Clans</Link>
-              <Link to="/voidbeasts" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/voidbeasts') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Voidbeast Clans</Link>
-              <Link to="/community" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/community') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Community</Link>
-              <Link to="/sacred-waters" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/sacred-waters') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>Sacred Waters</Link>
-              <Link to="/faq" className={`px-3 py-2 rounded-md text-sm font-medium ${isActive('/faq') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'} transition-colors`}>FAQ</Link>
-              <button
-                onClick={handleComingSoon}
-                className="px-4 py-2 rounded-md text-sm font-medium bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white transition-all shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/50"
+
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center justify-center flex-1 px-8">
+            <div className="flex justify-between items-center w-full space-x-1 lg:space-x-2">
+              <NavLink to="/" isActive={isActive('/')}>
+                Home
+              </NavLink>
+
+              <NavLink to="/about" isActive={isActive('/about')}>
+                About
+              </NavLink>
+
+              <NavLink to="/lore" isActive={isActive('/lore')}>
+                Lore
+              </NavLink>
+
+              <NavLink to="/pro-pass" isActive={isActive('/pro-pass')}>
+                Pro Pass
+              </NavLink>
+
+              {/* Clans Dropdown */}
+              <div
+                className="relative flex items-center justify-center"
+                onMouseEnter={() => setIsClansOpen(true)}
+                onMouseLeave={() => setIsClansOpen(false)}
               >
-                Connect Wallet
-              </button>
+                <button
+                  className={`h-full px-3 py-2 rounded-md text-sm font-medium flex items-center justify-center w-full ${isActive('/clans') || isActive('/voidbeasts')
+                      ? 'text-indigo-400'
+                      : 'text-gray-300 hover:text-indigo-400'
+                    } transition-colors`}
+                >
+                  Clans
+                  <ChevronDown className={`ml-1 h-4 w-4 transition-transform ${isClansOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {isClansOpen && (
+                  <div className="absolute top-full left-0 w-48 mt-1 bg-gray-800 rounded-md shadow-lg border border-indigo-500/20 overflow-hidden">
+                    <div className="py-1">
+                      <DropdownLink to="/clans" isActive={isActive('/clans')}>
+                        Capybara Clans
+                      </DropdownLink>
+                      <DropdownLink to="/voidbeasts" isActive={isActive('/voidbeasts')}>
+                        Voidbeast Clans
+                      </DropdownLink>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <NavLink to="/sacred-waters" isActive={isActive('/sacred-waters')}>
+                Sacred Waters
+              </NavLink>
+
+              {/* FAQ Dropdown */}
+              <div
+                className="relative flex items-center justify-center"
+                onMouseEnter={() => setIsFAQOpen(true)}
+                onMouseLeave={() => setIsFAQOpen(false)}
+              >
+                <button
+                  className={`h-full px-3 py-2 rounded-md text-sm font-medium flex items-center justify-center w-full ${isActive('/community') || isActive('/faq')
+                      ? 'text-indigo-400'
+                      : 'text-gray-300 hover:text-indigo-400'
+                    } transition-colors`}
+                >
+                  FAQ
+                  <ChevronDown className={`ml-1 h-4 w-4 transition-transform ${isFAQOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {isFAQOpen && (
+                  <div className="absolute top-full left-0 w-48 mt-1 bg-gray-800 rounded-md shadow-lg border border-indigo-500/20 overflow-hidden">
+                    <div className="py-1">
+                      <DropdownLink to="/community" isActive={isActive('/community')}>
+                        Community
+                      </DropdownLink>
+                      <DropdownLink to="/faq" isActive={isActive('/faq')}>
+                        FAQ
+                      </DropdownLink>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-          <div className="md:hidden">
+
+          {/* Connect Wallet Button */}
+          <div className="hidden md:flex items-center">
+            <button
+              onClick={handleComingSoon}
+              className="px-4 py-2 rounded-md text-sm font-medium text-center bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white transition-all shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/40 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 focus:ring-indigo-500"
+            >
+              Connect Wallet
+            </button>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <div className="md:hidden flex items-center">
             <button
               onClick={toggleMobileMenu}
-              className="p-2 rounded-md text-gray-400 hover:text-white focus:outline-none"
+              className="p-2 rounded-md text-gray-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 focus:ring-indigo-500"
+              aria-expanded={isMobileMenuOpen}
             >
+              <span className="sr-only">{isMobileMenuOpen ? 'Close menu' : 'Open menu'}</span>
               {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile menu */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden bg-gray-900 border-b border-indigo-500/20">
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-            <Link to="/" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>Home</Link>
-            <Link to="/about" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/about') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>About</Link>
-            <Link to="/lore" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/lore') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>Lore</Link>
-            <Link to="/pro-pass" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/pro-pass') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>Pro Pass</Link>
-            <Link to="/clans" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/clans') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>Capybara Clans</Link>
-            <Link to="/voidbeasts" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/voidbeasts') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>Voidbeast Clans</Link>
-            <Link to="/community" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/community') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>Community</Link>
-            <Link to="/faq" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/faq') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>FAQ</Link>
-            <Link to="/sacred-waters" className={`block px-3 py-2 rounded-md text-base font-medium ${isActive('/sacred-waters') ? 'text-indigo-400' : 'text-gray-300 hover:text-indigo-400'}`}>Sacred Waters</Link>
-            <button
-              onClick={handleComingSoon}
-              className="w-full mt-2 px-4 py-2 rounded-md text-sm font-medium bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white"
-            >
-              Connect Wallet
-            </button>
+      {/* Mobile Menu */}
+      <div
+        className={`md:hidden transition-all duration-300 ease-in-out overflow-hidden ${isMobileMenuOpen ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
+          }`}
+      >
+        <div className="bg-gray-900 border-b border-indigo-500/20 shadow-lg shadow-indigo-500/5 pb-3">
+          <div className="px-4 pt-2 pb-3 space-y-1">
+            <MobileNavLink to="/" isActive={isActive('/')}>
+              Home
+            </MobileNavLink>
+
+            <MobileNavLink to="/about" isActive={isActive('/about')}>
+              About
+            </MobileNavLink>
+
+            <MobileNavLink to="/lore" isActive={isActive('/lore')}>
+              Lore
+            </MobileNavLink>
+
+            <MobileNavLink to="/pro-pass" isActive={isActive('/pro-pass')}>
+              Pro Pass
+            </MobileNavLink>
+
+            {/* Mobile Clans Dropdown */}
+            <div>
+              <button
+                onClick={toggleMobileClans}
+                className={`flex items-center justify-between w-full px-4 py-2 rounded-md text-base font-medium ${isActive('/clans') || isActive('/voidbeasts')
+                    ? 'text-indigo-400 bg-gray-800'
+                    : 'text-gray-300 hover:text-indigo-400 hover:bg-gray-800'
+                  } transition-colors`}
+              >
+                <span>Clans</span>
+                <ChevronDown
+                  className={`h-5 w-5 transition-transform ${isMobileClansOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              <div
+                className={`transition-all duration-200 ease-in-out overflow-hidden ${isMobileClansOpen ? 'max-h-24 opacity-100' : 'max-h-0 opacity-0'
+                  }`}
+              >
+                <div className="pl-4 py-1 space-y-1 bg-gray-800/50 rounded-md mt-1 mx-2">
+                  <MobileDropdownLink to="/clans" isActive={isActive('/clans')}>
+                    Capybara Clans
+                  </MobileDropdownLink>
+                  <MobileDropdownLink to="/voidbeasts" isActive={isActive('/voidbeasts')}>
+                    Voidbeast Clans
+                  </MobileDropdownLink>
+                </div>
+              </div>
+            </div>
+
+            <MobileNavLink to="/sacred-waters" isActive={isActive('/sacred-waters')}>
+              Sacred Waters
+            </MobileNavLink>
+
+            {/* Mobile FAQ Dropdown */}
+            <div>
+              <button
+                onClick={toggleMobileFAQ}
+                className={`flex items-center justify-between w-full px-4 py-2 rounded-md text-base font-medium ${isActive('/community') || isActive('/faq')
+                    ? 'text-indigo-400 bg-gray-800'
+                    : 'text-gray-300 hover:text-indigo-400 hover:bg-gray-800'
+                  } transition-colors`}
+              >
+                <span>FAQ</span>
+                <ChevronDown
+                  className={`h-5 w-5 transition-transform ${isMobileFAQOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              <div
+                className={`transition-all duration-200 ease-in-out overflow-hidden ${isMobileFAQOpen ? 'max-h-24 opacity-100' : 'max-h-0 opacity-0'
+                  }`}
+              >
+                <div className="pl-4 py-1 space-y-1 bg-gray-800/50 rounded-md mt-1 mx-2">
+                  <MobileDropdownLink to="/community" isActive={isActive('/community')}>
+                    Community
+                  </MobileDropdownLink>
+                  <MobileDropdownLink to="/faq" isActive={isActive('/faq')}>
+                    FAQ
+                  </MobileDropdownLink>
+                </div>
+              </div>
+            </div>
+
+            {/* Mobile Connect Wallet Button */}
+            <div className="pt-2">
+              <button
+                onClick={handleComingSoon}
+                className="w-full px-4 py-2 rounded-md text-base font-medium text-center bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white transition-all shadow-md shadow-indigo-500/20"
+              >
+                Connect Wallet
+              </button>
+            </div>
           </div>
         </div>
-      )}
+      </div>
     </nav>
   );
 };
+
+// Component for desktop nav links
+const NavLink: React.FC<{
+  to: string;
+  isActive: boolean;
+  children: React.ReactNode
+}> = ({ to, isActive, children }) => {
+  return (
+    <Link
+      to={to}
+      className={`relative h-16 px-3 flex items-center justify-center text-sm font-medium ${isActive
+          ? 'text-indigo-400'
+          : 'text-gray-300 hover:text-indigo-400'
+        } transition-colors`}
+    >
+      <span>{children}</span>
+      {isActive && (
+        <span className="absolute bottom-0 left-0 w-full h-0.5 bg-indigo-400" />
+      )}
+    </Link>
+  );
+};
+
+// Component for dropdown links
+const DropdownLink: React.FC<{
+  to: string;
+  isActive: boolean;
+  children: React.ReactNode
+}> = ({ to, isActive, children }) => {
+  return (
+    <Link
+      to={to}
+      className={`block px-4 py-2 text-sm ${isActive
+          ? 'text-indigo-400 bg-gray-700'
+          : 'text-gray-300 hover:text-indigo-400 hover:bg-gray-700'
+        } transition-colors`}
+    >
+      {children}
+    </Link>
+  );
+};
+
+// Component for mobile nav links
+const MobileNavLink: React.FC<{
+  to: string;
+  isActive: boolean;
+  children: React.ReactNode
+}> = ({ to, isActive, children }) => {
+  return (
+    <Link
+      to={to}
+      className={`block px-4 py-2 rounded-md text-base font-medium ${isActive
+          ? 'text-indigo-400 bg-gray-800'
+          : 'text-gray-300 hover:text-indigo-400 hover:bg-gray-800'
+        } transition-colors`}
+    >
+      {children}
+    </Link>
+  );
+};
+
+// Component for mobile dropdown links
+const MobileDropdownLink: React.FC<{
+  to: string;
+  isActive: boolean;
+  children: React.ReactNode
+}> = ({ to, isActive, children }) => {
+  return (
+    <Link
+      to={to}
+      className={`block px-4 py-2 rounded-md text-sm font-medium ${isActive
+          ? 'text-indigo-400'
+          : 'text-gray-300 hover:text-indigo-400'
+        } transition-colors`}
+    >
+      {children}
+    </Link>
+  );
+};
+
+export default Navigation;
