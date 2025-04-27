@@ -12,22 +12,31 @@ export const Navigation: React.FC = () => {
   const [isMobileFAQOpen, setIsMobileFAQOpen] = useState(false);
   const location = useLocation();
   const navRef = useRef<HTMLDivElement>(null);
+  const clansDropdownRef = useRef<HTMLDivElement>(null);
+  const clansTimeoutRef = useRef<number | null>(null);
 
-  // Close mobile menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
         setIsMobileMenuOpen(false);
+      }
+
+      // Close clan dropdown when clicking outside
+      if (clansDropdownRef.current && !clansDropdownRef.current.contains(event.target as Node) && isClansOpen) {
+        setIsClansOpen(false);
       }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      // Clear any pending timeouts when component unmounts
+      if (clansTimeoutRef.current) {
+        clearTimeout(clansTimeoutRef.current);
+      }
     };
-  }, []);
+  }, [isClansOpen]);
 
-  // Close mobile menu when route changes
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [location.pathname]);
@@ -48,6 +57,28 @@ export const Navigation: React.FC = () => {
     e.preventDefault();
     setShowPopup(true);
     setTimeout(() => setShowPopup(false), 2000);
+  };
+
+  const handleClansMouseEnter = () => {
+    // Clear any pending timeout to close the dropdown
+    if (clansTimeoutRef.current) {
+      clearTimeout(clansTimeoutRef.current);
+      clansTimeoutRef.current = null;
+    }
+    setIsClansOpen(true);
+  };
+
+  const handleClansMouseLeave = () => {
+    // Set a timeout before closing to give user time to move to dropdown
+    clansTimeoutRef.current = setTimeout(() => {
+      setIsClansOpen(false);
+    }, 300);
+  };
+
+  // Allow clicking on the Clans button to toggle dropdown
+  const toggleClansDropdown = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsClansOpen(!isClansOpen);
   };
 
   const isActive = (path: string) => {
@@ -89,24 +120,32 @@ export const Navigation: React.FC = () => {
                 Pro Pass
               </NavLink>
 
-              {/* Clans Dropdown */}
+              {/* Improved Clans Dropdown */}
               <div
                 className="relative flex items-center justify-center"
-                onMouseEnter={() => setIsClansOpen(true)}
-                onMouseLeave={() => setIsClansOpen(false)}
+                ref={clansDropdownRef}
+                onMouseEnter={handleClansMouseEnter}
+                onMouseLeave={handleClansMouseLeave}
               >
                 <button
+                  onClick={toggleClansDropdown}
                   className={`h-full px-3 py-2 rounded-md text-sm font-medium flex items-center justify-center w-full ${isActive('/clans') || isActive('/voidbeasts')
                       ? 'text-indigo-400'
                       : 'text-gray-300 hover:text-indigo-400'
                     } transition-colors`}
+                  aria-expanded={isClansOpen}
+                  aria-haspopup="true"
                 >
                   Clans
                   <ChevronDown className={`ml-1 h-4 w-4 transition-transform ${isClansOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {isClansOpen && (
-                  <div className="absolute top-full left-0 w-48 mt-1 bg-gray-800 rounded-md shadow-lg border border-indigo-500/20 overflow-hidden">
+                  <div
+                    className="absolute top-full left-0 w-48 mt-1 bg-gray-800 rounded-md shadow-lg border border-indigo-500/20 overflow-hidden"
+                    onMouseEnter={handleClansMouseEnter}
+                    onMouseLeave={handleClansMouseLeave}
+                  >
                     <div className="py-1">
                       <DropdownLink to="/clans" isActive={isActive('/clans')}>
                         Capybara Clans
@@ -123,35 +162,16 @@ export const Navigation: React.FC = () => {
                 Sacred Waters
               </NavLink>
 
-              {/* FAQ Dropdown */}
-              <div
-                className="relative flex items-center justify-center"
-                onMouseEnter={() => setIsFAQOpen(true)}
-                onMouseLeave={() => setIsFAQOpen(false)}
-              >
-                <button
-                  className={`h-full px-3 py-2 rounded-md text-sm font-medium flex items-center justify-center w-full ${isActive('/community') || isActive('/faq')
-                      ? 'text-indigo-400'
-                      : 'text-gray-300 hover:text-indigo-400'
-                    } transition-colors`}
-                >
-                  FAQ
-                  <ChevronDown className={`ml-1 h-4 w-4 transition-transform ${isFAQOpen ? 'rotate-180' : ''}`} />
-                </button>
 
-                {isFAQOpen && (
-                  <div className="absolute top-full left-0 w-48 mt-1 bg-gray-800 rounded-md shadow-lg border border-indigo-500/20 overflow-hidden">
-                    <div className="py-1">
-                      <DropdownLink to="/community" isActive={isActive('/community')}>
-                        Community
-                      </DropdownLink>
-                      <DropdownLink to="/faq" isActive={isActive('/faq')}>
-                        FAQ
-                      </DropdownLink>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <NavLink to="/community" isActive={isActive('/community')}>
+                Community
+              </NavLink>
+
+              <NavLink to="/faq" isActive={isActive('/faq')}>
+                FAQ
+              </NavLink>
+
+
             </div>
           </div>
 
@@ -207,8 +227,8 @@ export const Navigation: React.FC = () => {
               <button
                 onClick={toggleMobileClans}
                 className={`flex items-center justify-between w-full px-4 py-2 rounded-md text-base font-medium ${isActive('/clans') || isActive('/voidbeasts')
-                    ? 'text-indigo-400 bg-gray-800'
-                    : 'text-gray-300 hover:text-indigo-400 hover:bg-gray-800'
+                  ? 'text-indigo-400 bg-gray-800'
+                  : 'text-gray-300 hover:text-indigo-400 hover:bg-gray-800'
                   } transition-colors`}
               >
                 <span>Clans</span>
@@ -241,8 +261,8 @@ export const Navigation: React.FC = () => {
               <button
                 onClick={toggleMobileFAQ}
                 className={`flex items-center justify-between w-full px-4 py-2 rounded-md text-base font-medium ${isActive('/community') || isActive('/faq')
-                    ? 'text-indigo-400 bg-gray-800'
-                    : 'text-gray-300 hover:text-indigo-400 hover:bg-gray-800'
+                  ? 'text-indigo-400 bg-gray-800'
+                  : 'text-gray-300 hover:text-indigo-400 hover:bg-gray-800'
                   } transition-colors`}
               >
                 <span>FAQ</span>
@@ -292,8 +312,8 @@ const NavLink: React.FC<{
     <Link
       to={to}
       className={`relative h-16 px-3 flex items-center justify-center text-sm font-medium ${isActive
-          ? 'text-indigo-400'
-          : 'text-gray-300 hover:text-indigo-400'
+        ? 'text-indigo-400'
+        : 'text-gray-300 hover:text-indigo-400'
         } transition-colors`}
     >
       <span>{children}</span>
@@ -304,7 +324,7 @@ const NavLink: React.FC<{
   );
 };
 
-// Component for dropdown links
+// Improved dropdown links with better padding for easier clicking
 const DropdownLink: React.FC<{
   to: string;
   isActive: boolean;
@@ -313,9 +333,9 @@ const DropdownLink: React.FC<{
   return (
     <Link
       to={to}
-      className={`block px-4 py-2 text-sm ${isActive
-          ? 'text-indigo-400 bg-gray-700'
-          : 'text-gray-300 hover:text-indigo-400 hover:bg-gray-700'
+      className={`block px-4 py-3 text-sm ${isActive
+        ? 'text-indigo-400 bg-gray-700'
+        : 'text-gray-300 hover:text-indigo-400 hover:bg-gray-700'
         } transition-colors`}
     >
       {children}
@@ -333,8 +353,8 @@ const MobileNavLink: React.FC<{
     <Link
       to={to}
       className={`block px-4 py-2 rounded-md text-base font-medium ${isActive
-          ? 'text-indigo-400 bg-gray-800'
-          : 'text-gray-300 hover:text-indigo-400 hover:bg-gray-800'
+        ? 'text-indigo-400 bg-gray-800'
+        : 'text-gray-300 hover:text-indigo-400 hover:bg-gray-800'
         } transition-colors`}
     >
       {children}
@@ -352,8 +372,8 @@ const MobileDropdownLink: React.FC<{
     <Link
       to={to}
       className={`block px-4 py-2 rounded-md text-sm font-medium ${isActive
-          ? 'text-indigo-400'
-          : 'text-gray-300 hover:text-indigo-400'
+        ? 'text-indigo-400'
+        : 'text-gray-300 hover:text-indigo-400'
         } transition-colors`}
     >
       {children}
