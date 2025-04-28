@@ -2,17 +2,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { gsap } from 'gsap';
 import KingErebus from '../images/Voidbeast_Kings/KingErebus.png';
-import aquaSound from '../images/aquaSound.mp3'; // Corrected import
-import backgroundGif from '../images/backgroundGif.gif'; // Local GIF
+import aquaSound from '../images/aquaSound.mp3';
+import backgroundGif from '../images/backgroundGif.gif';
 import ten from "../images/Blessing/ten.png"
 import stream from "../images/stream.mp3"
 import calm from "../images/calm.mp3"
 
 
 interface NFTCardRevealProps {
-    blessing: string; // e.g., "10%", "Free Mint"
-    imageUrl?: string; // NFT image URL (optional, defaults to KingErebus)
-    onClose: () => void; // Callback to dismiss the reveal
+    blessing: string;
+    imageUrl?: string;
+    onClose: () => void;
 }
 
 const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
@@ -73,7 +73,7 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
             gsap.to(gifRef.current, {
                 opacity: 0,
                 duration: 0.5,
-                delay: 2, // GIF visible for 2 seconds
+                delay: 2,
                 ease: 'power2.out',
                 onComplete: () => {
                     setShowGif(false); // Hide GIF

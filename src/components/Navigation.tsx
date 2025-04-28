@@ -130,8 +130,8 @@ export const Navigation: React.FC = () => {
                 <button
                   onClick={toggleClansDropdown}
                   className={`h-full px-3 py-2 rounded-md text-sm font-medium flex items-center justify-center w-full ${isActive('/clans') || isActive('/voidbeasts')
-                      ? 'text-indigo-400'
-                      : 'text-gray-300 hover:text-indigo-400'
+                    ? 'text-indigo-400'
+                    : 'text-gray-300 hover:text-indigo-400'
                     } transition-colors`}
                   aria-expanded={isClansOpen}
                   aria-haspopup="true"
@@ -256,7 +256,6 @@ export const Navigation: React.FC = () => {
               Sacred Waters
             </MobileNavLink>
 
-            {/* Mobile FAQ Dropdown */}
             <div>
               <button
                 onClick={toggleMobileFAQ}
@@ -286,7 +285,7 @@ export const Navigation: React.FC = () => {
               </div>
             </div>
 
-            {/* Mobile Connect Wallet Button */}
+
             <div className="pt-2">
               <button
                 onClick={handleComingSoon}
@@ -302,7 +301,7 @@ export const Navigation: React.FC = () => {
   );
 };
 
-// Component for desktop nav links
+
 const NavLink: React.FC<{
   to: string;
   isActive: boolean;
@@ -324,7 +323,7 @@ const NavLink: React.FC<{
   );
 };
 
-// Improved dropdown links with better padding for easier clicking
+
 const DropdownLink: React.FC<{
   to: string;
   isActive: boolean;
@@ -343,7 +342,7 @@ const DropdownLink: React.FC<{
   );
 };
 
-// Component for mobile nav links
+
 const MobileNavLink: React.FC<{
   to: string;
   isActive: boolean;
@@ -362,7 +361,7 @@ const MobileNavLink: React.FC<{
   );
 };
 
-// Component for mobile dropdown links
+
 const MobileDropdownLink: React.FC<{
   to: string;
   isActive: boolean;
