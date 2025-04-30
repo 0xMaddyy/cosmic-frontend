@@ -1,22 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { gsap } from 'gsap';
-import KingErebus from '../images/Voidbeast_Kings/KingErebus.png';
-import aquaSound from '../images/aquaSound.mp3';
+import ten from '../images/Blessing/ten.png';
+import calm from '../images/calm.mp3';
 import backgroundGif from '../images/backgroundGif.gif';
-import ten from "../images/Blessing/ten.png"
-import stream from "../images/stream.mp3"
-import calm from "../images/calm.mp3"
+import placeholderImage from '../images/Blessing/ten.png';
 
-
-interface NFTCardRevealProps {
-    blessing: string;
+interface BlessingNFTRevealProps {
+    blessing?: string;
     imageUrl?: string;
     onClose: () => void;
 }
 
-const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
-    blessing,
+const BlessingNFTReveal: React.FC<BlessingNFTRevealProps> = ({
+    blessing = 'Unknown Blessing',
     imageUrl = ten,
     onClose,
 }) => {
@@ -30,13 +27,13 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
     const flareRefs = useRef<HTMLDivElement[]>([]);
     const sparkleRefs = useRef<HTMLDivElement[]>([]);
     const audioRef = useRef<HTMLAudioElement | null>(null);
-    const gifRef = useRef<HTMLImageElement>(null); // For Option 1
-    const [showGif, setShowGif] = useState(true); // For Option 1
-    const [gifError, setGifError] = useState(false); // Handle GIF load failure
+    const gifRef = useRef<HTMLImageElement>(null);
+    const [showGif, setShowGif] = useState(true);
+    const [gifError, setGifError] = useState(false);
 
     useEffect(() => {
-        console.log('NFTCardReveal mounted');
-        console.log('Refs:', { cardRef: cardRef.current, gifRef: gifRef.current });
+        console.log('BlessingNFTReveal mounted', { browser: navigator.userAgent });
+        console.log('Props:', { blessing, imageUrl });
 
         if (!cardRef.current) {
             console.error('Card ref is null');
@@ -45,12 +42,9 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
 
         // Initialize Audio
         audioRef.current = new Audio(calm);
-        // Fallback: Hosted sound URL (uncomment for testing)
-        // audioRef.current = new Audio('https://freesound.org/data/previews/614/614095_2281047-lq.mp3');
         audioRef.current.volume = 0.5;
         audioRef.current.play().catch((error) => {
             console.warn('Audio playback failed:', error.message);
-            console.log('Audio may require user interaction due to browser autoplay policies.');
         });
 
         // GSAP Animation Timeline
@@ -67,7 +61,7 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
         gsap.set(flareRefs.current, { scale: 0, opacity: 0 });
         gsap.set(sparkleRefs.current, { opacity: 0 });
 
-        // **** Option 1: GIF Plays Before Card Appears ****
+        // Blessing Reveal Animation
         if (showGif && gifRef.current) {
             gsap.set(gifRef.current, { opacity: 1 });
             gsap.to(gifRef.current, {
@@ -76,10 +70,8 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                 delay: 2,
                 ease: 'power2.out',
                 onComplete: () => {
-                    setShowGif(false); // Hide GIF
-                    // Start card animations
+                    setShowGif(false);
                     tl
-                        // 1. Background Glow Pulse
                         .to(backgroundGlowRef.current, {
                             scale: 2,
                             opacity: 0.3,
@@ -88,7 +80,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                             repeat: 1,
                             yoyo: true,
                         })
-                        // 2. Multiple Ripple Effects
                         .to(
                             rippleRefs.current,
                             {
@@ -100,7 +91,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                             },
                             '-=1.8'
                         )
-                        // 3. Card Fade-In and Scale
                         .to(
                             cardRef.current,
                             {
@@ -112,7 +102,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                             },
                             '-=1.2'
                         )
-                        // 4. Glowing Border
                         .to(
                             glowRef.current,
                             {
@@ -124,7 +113,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                             },
                             '-=0.8'
                         )
-                        // 5. Particle Burst
                         .to(
                             particlesRef.current,
                             {
@@ -146,7 +134,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                             },
                             '-=1'
                         )
-                        // 6. Light Ray Sweep
                         .to(
                             lightRayRef.current,
                             {
@@ -157,7 +144,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                             },
                             '-=0.8'
                         )
-                        // 7. Lens Flares
                         .to(
                             flareRefs.current,
                             {
@@ -177,7 +163,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                             },
                             '-=0.6'
                         )
-                        // 8. Card Tilt and Bounce
                         .to(
                             cardRef.current,
                             {
@@ -207,7 +192,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                                 ease: 'power2.in',
                             }
                         )
-                        // 9. Blessing Text Fade-In
                         .to(
                             textRef.current,
                             {
@@ -218,7 +202,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                             },
                             '-=0.4'
                         )
-                        // 10. Sparkle Effects
                         .to(
                             sparkleRefs.current,
                             {
@@ -239,7 +222,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                             },
                             '-=0.4'
                         )
-                        // 11. Final Shake and Glow
                         .to(
                             cardRef.current,
                             {
@@ -267,10 +249,7 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                 },
             });
         } else {
-            // **** Option 2: GIF Plays Behind Card ****
-            // Start card animations immediately
             tl
-                // 1. Background Glow Pulse
                 .to(backgroundGlowRef.current, {
                     scale: 2,
                     opacity: 0.3,
@@ -279,7 +258,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     repeat: 1,
                     yoyo: true,
                 })
-                // 2. Multiple Ripple Effects
                 .to(
                     rippleRefs.current,
                     {
@@ -291,7 +269,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     },
                     '-=1.8'
                 )
-                // 3. Card Fade-In and Scale
                 .to(
                     cardRef.current,
                     {
@@ -303,7 +280,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     },
                     '-=1.2'
                 )
-                // 4. Glowing Border
                 .to(
                     glowRef.current,
                     {
@@ -315,7 +291,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     },
                     '-=0.8'
                 )
-                // 5. Particle Burst
                 .to(
                     particlesRef.current,
                     {
@@ -337,7 +312,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     },
                     '-=1'
                 )
-                // 6. Light Ray Sweep
                 .to(
                     lightRayRef.current,
                     {
@@ -348,7 +322,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     },
                     '-=0.8'
                 )
-                // 7. Lens Flares
                 .to(
                     flareRefs.current,
                     {
@@ -368,7 +341,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     },
                     '-=0.6'
                 )
-                // 8. Card Tilt and Bounce
                 .to(
                     cardRef.current,
                     {
@@ -398,7 +370,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                         ease: 'power2.in',
                     }
                 )
-                // 9. Blessing Text Fade-In
                 .to(
                     textRef.current,
                     {
@@ -409,7 +380,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     },
                     '-=0.4'
                 )
-                // 10. Sparkle Effects
                 .to(
                     sparkleRefs.current,
                     {
@@ -430,7 +400,6 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     },
                     '-=0.4'
                 )
-                // 11. Final Shake and Glow
                 .to(
                     cardRef.current,
                     {
@@ -457,9 +426,9 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                 );
         }
 
-        // Cleanup on unmount
+        // Cleanup
         return () => {
-            console.log('NFTCardReveal unmounted');
+            console.log('BlessingNFTReveal unmounted');
             tl.kill();
             if (audioRef.current) {
                 audioRef.current.pause();
@@ -470,37 +439,41 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
 
     return (
         <div
-            className="fixed inset-0 flex items-center justify-center z-50 bg-black/40 backdrop-blur-sm p-4 sm:p-6 pt-16 overflow-y-auto"
+            className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-[2px] p-4 sm:p-6 pt-16 overflow-y-auto"
             style={{ paddingTop: 'calc(4rem + env(safe-area-inset-top))' }}
         >
-            {/* **** Option 2: GIF Background Behind Card **** */}
-            <img
-                src={backgroundGif}
-                // Fallback: Hosted GIF URL (uncomment for testing)
-                // src={gifError ? fallbackImage : 'https://media.giphy.com/media/l0Iyl55kTeh71nTWw/giphy.gif'}
-                alt="Background animation"
-                className="absolute inset-0 z-0 w-full h-full object-cover"
-                style={{ opacity: 0.6 }} // Slightly brighter than before
-                onError={() => {
-                    console.error('Failed to load GIF, using fallback image');
-                    setGifError(true);
-                }}
-            />
-
-            {/* **** Option 1: GIF Plays Before Card Appears **** */}
-            {showGif && (
+            {/* Background GIF */}
+            <picture>
+                <source srcSet={backgroundGif} type="image/gif" />
                 <img
-                    ref={gifRef}
                     src={backgroundGif}
-                    // Fallback: Hosted GIF URL
-                    // src={gifError ? fallbackImage : 'https://media.giphy.com/media/l0Iyl55kTeh71nTWw/giphy.gif'}
-                    alt="Intro animation"
-                    className="absolute inset-0 z-10 w-full h-full object-cover"
+                    alt="Background animation"
+                    className="absolute inset-0 z-0 w-full h-full object-cover"
+                    style={{ opacity: 0.7 }}
+                    onLoad={() => console.log('Background GIF loaded successfully')}
                     onError={() => {
-                        console.error('Failed to load GIF, using fallback image');
+                        console.error('Failed to load background GIF, using fallback');
                         setGifError(true);
                     }}
                 />
+            </picture>
+
+            {/* Intro GIF */}
+            {showGif && (
+                <picture>
+                    <source srcSet={backgroundGif} type="image/gif" />
+                    <img
+                        ref={gifRef}
+                        src={backgroundGif}
+                        alt="Intro animation"
+                        className="absolute inset-0 z-10 w-full h-full object-cover"
+                        onLoad={() => console.log('Intro GIF loaded successfully')}
+                        onError={() => {
+                            console.error('Failed to load intro GIF, using fallback');
+                            setGifError(true);
+                        }}
+                    />
+                </picture>
             )}
 
             {/* Background Glow */}
@@ -509,7 +482,7 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                 className="absolute inset-0 bg-gradient-radial from-[#4facfe]/20 to-transparent z-5"
             />
 
-            <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md inline-block z-20 max-h-[70%]">
+            <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md inline-block z-20">
                 {/* NFT Card */}
                 <div
                     ref={cardRef}
@@ -527,7 +500,7 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                         <X className="w-4 sm:w-5 h-4 sm:h-5" />
                     </button>
 
-                    {/* Multiple Ripple Effects */}
+                    {/* Ripples */}
                     {Array.from({ length: 3 }).map((_, i) => (
                         <div
                             key={`ripple-${i}`}
@@ -554,11 +527,14 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     {/* Card Content */}
                     <div className="relative z-10 backface-hidden">
                         <img
-                            src={imageUrl}
-                            alt="NFT"
+                            src={imageUrl || placeholderImage}
+                            alt="Minted NFT"
                             className="w-full rounded-lg mb-1.5 sm:mb-2.5"
                             style={{ maxWidth: '100%', height: 'auto' }}
-                            onError={() => console.error('Failed to load image:', imageUrl)}
+                            onError={(e) => {
+                                console.error('Failed to load image:', imageUrl);
+                                e.currentTarget.src = placeholderImage;
+                            }}
                         />
                         <div ref={textRef} className="text-center">
                             <h3 className="text-sm sm:text-lg md:text-xl font-bold text-[#4facfe] mb-1 sm:mb-1.5">
@@ -595,14 +571,14 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                         />
                     ))}
 
-                    {/* Lens Flares */}
+                    {/* Flares */}
                     {Array.from({ length: 5 }).map((_, i) => (
                         <div
                             key={`flare-${i}`}
                             ref={(el) => {
                                 if (el) flareRefs.current[i] = el;
                             }}
-                            className="absolute w-1.8 sm:w-2 h-18 sm:h-22 md:h-29 bg-gradient-to-b from-[#4facfe]/80 to-transparent"
+                            className="absolute w-1.8 sm:w-2 h-18 sm:h-22 md:h-29 bg-gradient-to-b from-[#ffd700]/80 to-transparent"
                             style={{
                                 top: '50%',
                                 left: '50%',
@@ -636,4 +612,4 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
     );
 };
 
-export default NFTCardReveal;
+export default BlessingNFTReveal;

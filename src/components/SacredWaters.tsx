@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Droplet, Wallet, Info, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { motion } from 'framer-motion';
-import waterfountain from '../images/waterfountain.gif'; // Imported GIF
-import NFTCardReveal from './NFTCardReveal'; // Import the reveal component
+import waterfountain from '../images/waterfountain.gif';
+import BlessingNFTReveal from './BlessingNFTReveal';
+import ParentNFTReveal from './ParentNFTReveal';
+import mint from '../images/Blessing/mint.png';
+import parentImage from '../images/Voidbeast_Kings/KingErebus.png';
 
 type BlessingType = '10%' | '20%' | '30%' | '40%' | '50%' | '75%' | '100%' | 'Free Mint';
 
@@ -12,11 +15,19 @@ interface BlessingDistribution {
     total: number;
 }
 
+interface MintResult {
+    blessing?: BlessingType;
+    isParentReveal?: boolean;
+    parentImageUrl?: string;
+    parentName?: string;
+    imageUrl?: string;
+}
+
 const SacredWaters = () => {
     const [walletConnected, setWalletConnected] = useState(false);
     const [showBlessingDetails, setShowBlessingDetails] = useState(false);
     const [showModal, setShowModal] = useState(false);
-    const [mintResult, setMintResult] = useState<{ blessing: BlessingType } | null>(null);
+    const [mintResult, setMintResult] = useState<MintResult | null>(null);
     const [errorMessage, setErrorMessage] = useState('');
     const [isMinting, setIsMinting] = useState(false);
     const [showTooltip, setShowTooltip] = useState(false);
@@ -50,33 +61,53 @@ const SacredWaters = () => {
     };
 
     const handleMint = () => {
+        if (!hasSufficientBalance) {
+            setErrorMessage('Insufficient PRO Pass balance');
+            return;
+        }
         setIsMinting(true);
+        setErrorMessage('');
         setTimeout(() => {
-            const availableBlessings = BLESSING_DISTRIBUTION
-                .filter(b => b.count < b.total)
-                .map(b => b.type);
-            const randomBlessing = availableBlessings[
-                Math.floor(Math.random() * availableBlessings.length)
-            ];
-            setMintResult({ blessing: randomBlessing });
-            setIsMinting(false);
-            setShowModal(false);
+            try {
+                const availableBlessings = BLESSING_DISTRIBUTION.filter((b) => b.count < b.total).map((b) => b.type);
+                if (availableBlessings.length === 0) {
+                    setErrorMessage('No blessings available');
+                    setIsMinting(false);
+                    return;
+                }
+                const randomBlessing = availableBlessings[Math.floor(Math.random() * availableBlessings.length)];
+                setMintResult({ blessing: randomBlessing, isParentReveal: false, imageUrl: mint });
+                setIsMinting(false);
+                setShowModal(false);
+            } catch (error) {
+                console.error('Minting failed:', error);
+                setErrorMessage('Failed to mint blessing. Please try again.');
+                setIsMinting(false);
+            }
         }, 2000);
     };
 
-    // New function for instant test mint
     const handleTestMint = () => {
-        const availableBlessings = BLESSING_DISTRIBUTION
-            .filter(b => b.count < b.total)
-            .map(b => b.type);
-        const randomBlessing = availableBlessings[
-            Math.floor(Math.random() * availableBlessings.length)
-        ];
-        setMintResult({ blessing: randomBlessing });
+        const availableBlessings = BLESSING_DISTRIBUTION.filter((b) => b.count < b.total).map((b) => b.type);
+        if (availableBlessings.length === 0) {
+            setErrorMessage('No blessings available for testing');
+            return;
+        }
+        const randomBlessing = availableBlessings[Math.floor(Math.random() * availableBlessings.length)];
+        setMintResult({ blessing: randomBlessing, isParentReveal: false, imageUrl: mint });
+    };
+
+    const handleTestParentMint = () => {
+        setMintResult({
+            isParentReveal: true,
+            parentImageUrl: parentImage,
+            parentName: `Parent #${Math.floor(Math.random() * 1000)}`,
+        });
     };
 
     const handleCloseReveal = () => {
-        setMintResult(null); // Clear mintResult to hide the reveal
+        setMintResult(null);
+        setErrorMessage('');
     };
 
     useEffect(() => {
@@ -92,10 +123,9 @@ const SacredWaters = () => {
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0a0e2a] via-[#0f1a3a] to-[#131629] text-white relative overflow-hidden">
-            {/* Optimized Background Animations with Imported Water Fountain GIF */}
+            {/* Background Animations */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
                 <div className="absolute inset-0 bg-[#0a1a4a] opacity-80">
-                    {/* Water Fountain GIF Background */}
                     <div
                         className="absolute inset-0 bg-cover bg-center mix-blend-screen opacity-35 will-change-transform"
                         style={{
@@ -104,45 +134,18 @@ const SacredWaters = () => {
                             backgroundRepeat: 'no-repeat',
                         }}
                     />
-
-                    {/* Sacred Pool Center */}
                     <motion.div
                         className="absolute top-1/2 left-1/2 w-screen h-screen bg-gradient-radial from-[#4facfe]/15 via-[#4facfe]/5 to-transparent rounded-full filter blur-2xl will-change-transform-opacity"
-                        style={{
-                            transform: 'translate(-50%, -50%)',
-                        }}
-                        animate={{
-                            scale: [1, 1.1, 1],
-                            opacity: [0.15, 0.25, 0.15],
-                        }}
-                        transition={{
-                            duration: 30,
-                            repeat: Infinity,
-                            repeatType: 'reverse',
-                            ease: 'easeInOut',
-                        }}
+                        style={{ transform: 'translate(-50%, -50%)' }}
+                        animate={{ scale: [1, 1.1, 1], opacity: [0.15, 0.25, 0.15] }}
+                        transition={{ duration: 30, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
                     />
-
-                    {/* Simplified Sacred Pool Halo */}
                     <motion.div
                         className="absolute top-1/2 left-1/2 w-screen h-screen bg-gradient-radial from-[#9d71ea]/8 via-transparent to-transparent rounded-full filter blur-2xl will-change-transform-opacity"
-                        style={{
-                            transform: 'translate(-50%, -50%)',
-                        }}
-                        animate={{
-                            scale: [0.9, 1, 0.9],
-                            opacity: [0.08, 0.15, 0.08],
-                        }}
-                        transition={{
-                            duration: 25,
-                            repeat: Infinity,
-                            repeatType: 'reverse',
-                            ease: 'easeInOut',
-                            delay: 5,
-                        }}
+                        style={{ transform: 'translate(-50%, -50%)' }}
+                        animate={{ scale: [0.9, 1, 0.9], opacity: [0.08, 0.15, 0.08] }}
+                        transition={{ duration: 25, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut', delay: 5 }}
                     />
-
-                    {/* Simplified Water Surface Reflections */}
                     <div className="absolute inset-0 overflow-hidden">
                         {Array.from({ length: 4 }).map((_, i) => (
                             <motion.div
@@ -157,21 +160,11 @@ const SacredWaters = () => {
                                     mixBlendMode: 'screen',
                                     filter: 'blur(1px)',
                                 }}
-                                animate={{
-                                    x: ['-10%', '100%'],
-                                    opacity: [0, 0.4, 0],
-                                }}
-                                transition={{
-                                    duration: Math.random() * 20 + 20,
-                                    repeat: Infinity,
-                                    ease: 'linear',
-                                    delay: Math.random() * 10,
-                                }}
+                                animate={{ x: ['-10%', '100%'], opacity: [0, 0.4, 0] }}
+                                transition={{ duration: Math.random() * 20 + 20, repeat: Infinity, ease: 'linear', delay: Math.random() * 10 }}
                             />
                         ))}
                     </div>
-
-                    {/* Reduced Underwater Light Rays */}
                     {Array.from({ length: 3 }).map((_, i) => (
                         <motion.div
                             key={`light-ray-${i}`}
@@ -185,21 +178,10 @@ const SacredWaters = () => {
                                 filter: 'blur(6px)',
                                 transformOrigin: 'top',
                             }}
-                            animate={{
-                                scaleY: [0.9, 1.1],
-                                opacity: [0.08, 0.2, 0.08],
-                            }}
-                            transition={{
-                                duration: Math.random() * 15 + 15,
-                                repeat: Infinity,
-                                repeatType: 'reverse',
-                                ease: 'easeInOut',
-                                delay: Math.random() * 5,
-                            }}
+                            animate={{ scaleY: [0.9, 1.1], opacity: [0.08, 0.2, 0.08] }}
+                            transition={{ duration: Math.random() * 15 + 15, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut', delay: Math.random() * 5 }}
                         />
                     ))}
-
-                    {/* Simplified Underwater Currents */}
                     {Array.from({ length: 6 }).map((_, i) => (
                         <motion.div
                             key={`current-${i}`}
@@ -213,20 +195,10 @@ const SacredWaters = () => {
                                 borderRadius: '50%',
                                 filter: 'blur(10px)',
                             }}
-                            animate={{
-                                scale: [1, 1.3, 1],
-                                opacity: [0, 0.25, 0],
-                            }}
-                            transition={{
-                                duration: Math.random() * 25 + 20,
-                                repeat: Infinity,
-                                delay: Math.random() * 10,
-                                ease: 'easeInOut',
-                            }}
+                            animate={{ scale: [1, 1.3, 1], opacity: [0, 0.25, 0] }}
+                            transition={{ duration: Math.random() * 25 + 20, repeat: Infinity, delay: Math.random() * 10, ease: 'easeInOut' }}
                         />
                     ))}
-
-                    {/* Optimized Magical Particles */}
                     {Array.from({ length: 30 }).map((_, i) => (
                         <motion.div
                             key={`sacred-particle-${i}`}
@@ -239,20 +211,10 @@ const SacredWaters = () => {
                                 background: Math.random() > 0.5 ? '#9d71ea' : '#4facfe',
                                 boxShadow: `0 0 3px ${Math.random() > 0.5 ? 'rgba(157, 113, 234, 0.5)' : 'rgba(79, 172, 254, 0.5)'}`,
                             }}
-                            animate={{
-                                y: [0, -20],
-                                opacity: [0, 0.6, 0],
-                            }}
-                            transition={{
-                                duration: Math.random() * 10 + 8,
-                                repeat: Infinity,
-                                delay: Math.random() * 10,
-                                ease: 'easeInOut',
-                            }}
+                            animate={{ y: [0, -20], opacity: [0, 0.6, 0] }}
+                            transition={{ duration: Math.random() * 10 + 8, repeat: Infinity, delay: Math.random() * 10, ease: 'easeInOut' }}
                         />
                     ))}
-
-                    {/* Reduced Mystical Orbs */}
                     {Array.from({ length: 3 }).map((_, i) => (
                         <motion.div
                             key={`orb-${i}`}
@@ -265,36 +227,17 @@ const SacredWaters = () => {
                                 background: `radial-gradient(circle, rgba(79, 172, 254, 0.5) 0%, rgba(79, 172, 254, 0) 70%)`,
                                 filter: 'blur(1px)',
                             }}
-                            animate={{
-                                y: [0, -50],
-                                opacity: [0, 0.5, 0],
-                            }}
-                            transition={{
-                                duration: Math.random() * 15 + 15,
-                                repeat: Infinity,
-                                delay: Math.random() * 10,
-                                ease: 'easeInOut',
-                            }}
+                            animate={{ y: [0, -50], opacity: [0, 0.5, 0] }}
+                            transition={{ duration: Math.random() * 15 + 15, repeat: Infinity, delay: Math.random() * 10, ease: 'easeInOut' }}
                         />
                     ))}
-
-                    {/* Optimized Caustics Background */}
                     <div className="absolute inset-0 caustics-bg opacity-15 mix-blend-screen">
                         <motion.div
                             className="absolute inset-0 will-change-transform"
-                            animate={{
-                                backgroundPosition: ['0% 0%', '50% 50%'],
-                            }}
-                            transition={{
-                                duration: 120,
-                                repeat: Infinity,
-                                ease: 'linear',
-                                repeatType: 'reverse',
-                            }}
+                            animate={{ backgroundPosition: ['0% 0%', '50% 50%'] }}
+                            transition={{ duration: 120, repeat: Infinity, ease: 'linear', repeatType: 'reverse' }}
                         />
                     </div>
-
-                    {/* Simplified Ground Reflections */}
                     <div className="absolute bottom-0 left-0 right-0 h-1/4 bg-gradient-to-t from-[#0a1a4a]/10 to-transparent">
                         {Array.from({ length: 3 }).map((_, i) => (
                             <motion.div
@@ -307,19 +250,11 @@ const SacredWaters = () => {
                                     left: `${Math.random() * 100}%`,
                                     filter: 'blur(10px)',
                                 }}
-                                animate={{
-                                    opacity: [0.08, 0.15, 0.08],
-                                }}
-                                transition={{
-                                    duration: Math.random() * 25 + 25,
-                                    repeat: Infinity,
-                                    ease: 'easeInOut',
-                                }}
+                                animate={{ opacity: [0.08, 0.15, 0.08] }}
+                                transition={{ duration: Math.random() * 25 + 25, repeat: Infinity, ease: 'easeInOut' }}
                             />
                         ))}
                     </div>
-
-                    {/* Optimized Droplet Animations */}
                     {Array.from({ length: 6 }).map((_, i) => (
                         <motion.div
                             key={`enhanced-droplet-${i}`}
@@ -330,16 +265,8 @@ const SacredWaters = () => {
                                 left: `${Math.random() * 100}%`,
                                 filter: 'drop-shadow(0 0 3px rgba(79, 172, 254, 0.5))',
                             }}
-                            animate={{
-                                y: [0, -15],
-                                opacity: [0.3, 0.5, 0.3],
-                            }}
-                            transition={{
-                                duration: Math.random() * 10 + 10,
-                                repeat: Infinity,
-                                delay: Math.random() * 5,
-                                ease: 'easeInOut',
-                            }}
+                            animate={{ y: [0, -15], opacity: [0.3, 0.5, 0.3] }}
+                            transition={{ duration: Math.random() * 10 + 10, repeat: Infinity, delay: Math.random() * 5, ease: 'easeInOut' }}
                         >
                             <Droplet />
                             <motion.div
@@ -352,16 +279,8 @@ const SacredWaters = () => {
                                     transform: 'translate(-50%, -50%)',
                                     boxShadow: '0 0 8px rgba(79, 172, 254, 0.3)',
                                 }}
-                                animate={{
-                                    scale: [0, 2],
-                                    opacity: [0.5, 0],
-                                }}
-                                transition={{
-                                    duration: 2,
-                                    repeat: Infinity,
-                                    delay: Math.random() * 5 + 0.5,
-                                    ease: 'easeOut',
-                                }}
+                                animate={{ scale: [0, 2], opacity: [0.5, 0] }}
+                                transition={{ duration: 2, repeat: Infinity, delay: Math.random() * 5 + 0.5, ease: 'easeOut' }}
                             />
                         </motion.div>
                     ))}
@@ -470,6 +389,12 @@ const SacredWaters = () => {
                         )}
                     </div>
 
+                    {errorMessage && (
+                        <div className="text-center mb-6">
+                            <p className="text-red-400 text-sm">{errorMessage}</p>
+                        </div>
+                    )}
+
                     {!walletConnected && (
                         <div className="text-center mb-10">
                             <motion.button
@@ -512,44 +437,28 @@ const SacredWaters = () => {
                                 onClick={() => setShowModal(true)}
                                 disabled={!hasSufficientBalance}
                                 className={`relative px-8 py-4 rounded-lg font-medium text-lg transition-all shadow-lg overflow-hidden group mt-10 mx-auto block ${!hasSufficientBalance
-                                    ? 'bg-gray-600 cursor-not-allowed'
-                                    : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
+                                        ? 'bg-gray-600 cursor-not-allowed'
+                                        : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
                                     }`}
                             >
                                 <span className="relative z-10 flex items-center justify-center">
                                     <Droplet className="mr-2" /> Reach into the Waters
                                 </span>
                                 <span className="block text-sm mt-1 relative z-10">Burn 1 PRO Pass</span>
-
                                 <motion.div
                                     className="absolute inset-0 bg-[#4facfe]/10 opacity-0 group-hover:opacity-100"
-                                    animate={{
-                                        backgroundSize: ['100% 100%', '150% 150%'],
-                                        backgroundPosition: ['center', '100% 100%'],
-                                    }}
-                                    transition={{
-                                        duration: 3,
-                                        repeat: Infinity,
-                                        ease: 'linear',
-                                    }}
+                                    animate={{ backgroundSize: ['100% 100%', '150% 150%'], backgroundPosition: ['center', '100% 100%'] }}
+                                    transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
                                 />
-
                                 <motion.div
                                     className="absolute inset-0 opacity-0 group-hover:opacity-30"
                                     style={{
                                         backgroundImage: 'linear-gradient(to right, transparent, rgba(79, 172, 254, 0.2) 50%, transparent 100%)',
                                         backgroundSize: '200% 100%',
                                     }}
-                                    animate={{
-                                        backgroundPosition: ['0% 0%', '100% 0%'],
-                                    }}
-                                    transition={{
-                                        duration: 2,
-                                        repeat: Infinity,
-                                        ease: 'linear',
-                                    }}
+                                    animate={{ backgroundPosition: ['0% 0%', '100% 0%'] }}
+                                    transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
                                 />
-
                                 {Array.from({ length: 10 }).map((_, i) => (
                                     <motion.div
                                         key={`button-sparkle-${i}`}
@@ -562,47 +471,58 @@ const SacredWaters = () => {
                                             opacity: 0,
                                             boxShadow: `0 0 ${Math.random() * 4 + 2}px rgba(255, 255, 255, 0.8)`,
                                         }}
-                                        animate={{
-                                            y: [0, -30],
-                                            opacity: [0, 0.9, 0],
-                                            scale: [1, 1.5],
-                                        }}
-                                        transition={{
-                                            duration: Math.random() * 2 + 1.5,
-                                            repeat: Infinity,
-                                            delay: Math.random() * 3,
-                                        }}
+                                        animate={{ y: [0, -30], opacity: [0, 0.9, 0], scale: [1, 1.5] }}
+                                        transition={{ duration: Math.random() * 2 + 1.5, repeat: Infinity, delay: Math.random() * 3 }}
                                     />
                                 ))}
                             </motion.button>
                         </>
                     )}
 
-                    {/* New Test Mint Button */}
-                    <div className="text-center mb-10">
+                    {/* Test Mint Buttons */}
+                    <div className="text-center mb-10 flex flex-col sm:flex-row justify-center gap-4">
                         <motion.button
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
                             onClick={handleTestMint}
-                            className="flex items-center justify-center bg-gradient-to-r from-[#22c55e] to-[#16a34a] text-white px-8 py-3 rounded-md font-medium transition-all mx-auto shadow-lg hover:shadow-[#22c55e]/30"
+                            className="flex items-center justify-center bg-gradient-to-r from-[#22c55e] to-[#16a34a] text-white px-8 py-3 rounded-md font-medium transition-all shadow-lg hover:shadow-[#22c55e]/30"
                         >
                             <Sparkles className="mr-2 w-5 h-5" />
                             Test Mint (Instant)
                         </motion.button>
+                        <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={handleTestParentMint}
+                            className="flex items-center justify-center bg-gradient-to-r from-[#8b5cf6] to-[#6d28d9] text-white px-8 py-3 rounded-md font-medium transition-all shadow-lg hover:shadow-[#8b5cf6]/30"
+                        >
+                            <Sparkles className="mr-2 w-5 h-5" />
+                            Test Parent Mint (Instant)
+                        </motion.button>
                     </div>
 
-                    {/* NFTCardReveal */}
+                    {/* NFT Reveal */}
                     {mintResult && (
-                        <NFTCardReveal
-                            blessing={mintResult.blessing}
-                            onClose={handleCloseReveal}
-                        // Optional: Replace with actual NFT image URL
-                        // imageUrl="https://your-nft-image-url.com/image.jpg"
-                        />
+                        <>
+                            {mintResult.isParentReveal ? (
+                                <ParentNFTReveal
+                                    parentImageUrl={mintResult.parentImageUrl}
+                                    parentName={mintResult.parentName}
+                                    onClose={handleCloseReveal}
+                                />
+                            ) : (
+                                <BlessingNFTReveal
+                                    blessing={mintResult.blessing}
+                                    imageUrl={mintResult.imageUrl}
+                                    onClose={handleCloseReveal}
+                                />
+                            )}
+                        </>
                     )}
                 </div>
             </main>
 
+            {/* Modal for Confirming Mint */}
             {showModal && (
                 <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/80 backdrop-blur-sm p-4">
                     <motion.div
@@ -613,18 +533,9 @@ const SacredWaters = () => {
                         <div className="absolute inset-0 overflow-hidden rounded-xl">
                             <motion.div
                                 className="absolute -bottom-20 -left-20 w-60 h-60 bg-[#4facfe]/10 rounded-full filter blur-xl"
-                                animate={{
-                                    x: [-50, 50],
-                                    y: [0, -40],
-                                    opacity: [0.1, 0.3],
-                                }}
-                                transition={{
-                                    duration: 10,
-                                    repeat: Infinity,
-                                    repeatType: 'reverse',
-                                }}
+                                animate={{ x: [-50, 50], y: [0, -40], opacity: [0.1, 0.3] }}
+                                transition={{ duration: 10, repeat: Infinity, repeatType: 'reverse' }}
                             />
-
                             {Array.from({ length: 3 }).map((_, i) => (
                                 <motion.div
                                     key={`modal-ripple-${i}`}
@@ -635,19 +546,10 @@ const SacredWaters = () => {
                                         top: `${Math.random() * 100}%`,
                                         left: `${Math.random() * 100}%`,
                                     }}
-                                    animate={{
-                                        scale: [0, 2],
-                                        opacity: [0.3, 0],
-                                    }}
-                                    transition={{
-                                        duration: Math.random() * 6 + 4,
-                                        repeat: Infinity,
-                                        delay: Math.random() * 2,
-                                        ease: 'easeOut',
-                                    }}
+                                    animate={{ scale: [0, 2], opacity: [0.3, 0] }}
+                                    transition={{ duration: Math.random() * 6 + 4, repeat: Infinity, delay: Math.random() * 2, ease: 'easeOut' }}
                                 />
                             ))}
-
                             {Array.from({ length: 5 }).map((_, i) => (
                                 <motion.div
                                     key={`modal-light-beam-${i}`}
@@ -661,19 +563,10 @@ const SacredWaters = () => {
                                         transformOrigin: 'top',
                                         filter: 'blur(8px)',
                                     }}
-                                    animate={{
-                                        opacity: [0.1, 0.3, 0.1],
-                                        height: ['100px', '150px', '100px'],
-                                    }}
-                                    transition={{
-                                        duration: Math.random() * 6 + 4,
-                                        repeat: Infinity,
-                                        delay: Math.random() * 2,
-                                        ease: 'easeInOut',
-                                    }}
+                                    animate={{ opacity: [0.1, 0.3, 0.1], height: ['100px', '150px', '100px'] }}
+                                    transition={{ duration: Math.random() * 6 + 4, repeat: Infinity, delay: Math.random() * 2, ease: 'easeInOut' }}
                                 />
                             ))}
-
                             {Array.from({ length: 15 }).map((_, i) => (
                                 <motion.div
                                     key={`modal-particle-${i}`}
@@ -687,15 +580,8 @@ const SacredWaters = () => {
                                         boxShadow: `0 0 ${Math.random() * 3 + 1}px ${Math.random() > 0.5 ? 'rgba(157, 113, 234, 0.8)' : 'rgba(79, 172, 254, 0.8)'
                                             }`,
                                     }}
-                                    animate={{
-                                        y: [0, -30],
-                                        opacity: [0, 0.8, 0],
-                                    }}
-                                    transition={{
-                                        duration: Math.random() * 4 + 2,
-                                        repeat: Infinity,
-                                        delay: Math.random() * 2,
-                                    }}
+                                    animate={{ y: [0, -30], opacity: [0, 0.8, 0] }}
+                                    transition={{ duration: Math.random() * 4 + 2, repeat: Infinity, delay: Math.random() * 2 }}
                                 />
                             ))}
                         </div>
@@ -710,9 +596,7 @@ const SacredWaters = () => {
 
                         <div className="text-center mb-6 relative z-10">
                             <Droplet className="w-12 h-12 text-[#4facfe] mx-auto mb-4" />
-                            <h3 className="text-xl font-bold text-[#4facfe] mb-2">
-                                Confirm Blessing Mint
-                            </h3>
+                            <h3 className="text-xl font-bold text-[#4facfe] mb-2">Confirm Blessing Mint</h3>
                             <p className="text-gray-300">
                                 You are about to burn 1 PRO Pass to receive a random Blessing from the Sacred Waters
                             </p>
@@ -723,9 +607,7 @@ const SacredWaters = () => {
                             <p className="font-medium">
                                 {USER_BALANCE.sol.toFixed(2)} SOL | {USER_BALANCE.proPass} PRO Pass
                             </p>
-                            <p className="text-sm text-gray-400 mt-2">
-                                After mint: {USER_BALANCE.proPass - 1} PRO Pass
-                            </p>
+                            <p className="text-sm text-gray-400 mt-2">After mint: {USER_BALANCE.proPass - 1} PRO Pass</p>
                         </div>
 
                         <div className="flex space-x-4 relative z-10">
@@ -742,73 +624,27 @@ const SacredWaters = () => {
                                 whileTap={{ scale: 0.95 }}
                                 onClick={handleMint}
                                 disabled={isMinting}
-                                className={`flex-1 px-4 py-3 rounded font-medium transition-colors relative overflow-hidden group ${isMinting
-                                    ? 'bg-[#4facfe]/50 cursor-not-allowed'
-                                    : 'bg-gradient-to-r from-[#9d71ea] to-[#4facfe] hover:from-[#a87df0] hover:to-[#5fb6ff]'
+                                className={`flex-1 px-4 py-3 rounded transition-colors ${isMinting
+                                        ? 'bg-[#4facfe]/50 cursor-not-allowed'
+                                        : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
                                     }`}
                             >
-                                <span className="relative z-10">
-                                    {isMinting ? (
-                                        <span className="flex items-center justify-center">
-                                            <svg
-                                                className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                fill="none"
-                                                viewBox="0 0 24 24"
-                                            >
-                                                <circle
-                                                    className="opacity-25"
-                                                    cx="12"
-                                                    cy="12"
-                                                    r="10"
-                                                    stroke="currentColor"
-                                                    strokeWidth="4"
-                                                ></circle>
-                                                <path
-                                                    className="opacity-75"
-                                                    fill="currentColor"
-                                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                                ></path>
-                                            </svg>
-                                            Processing...
-                                        </span>
-                                    ) : (
-                                        'Confirm'
-                                    )}
-                                </span>
-                                {!isMinting && (
-                                    <motion.div
-                                        className="absolute inset-0 opacity-0 group-hover:opacity-30"
-                                        style={{
-                                            backgroundImage: 'linear-gradient(to right, transparent, rgba(255, 255, 255, 0.3) 50%, transparent 100%)',
-                                            backgroundSize: '200% 100%',
-                                        }}
-                                        animate={{
-                                            backgroundPosition: ['0% 0%', '100% 0%'],
-                                        }}
-                                        transition={{
-                                            duration: 1.5,
-                                            repeat: Infinity,
-                                            ease: 'linear',
-                                        }}
-                                    />
+                                {isMinting ? (
+                                    <span className="flex items-center justify-center">
+                                        <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                        </svg>
+                                        Minting...
+                                    </span>
+                                ) : (
+                                    'Confirm Mint'
                                 )}
                             </motion.button>
                         </div>
                     </motion.div>
                 </div>
             )}
-
-            <footer className="relative z-10 border-t border-[#2a305a] py-8 mt-12">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center">
-                        <h3 className="text-lg font-semibold text-[#4facfe] mb-2">Sacred Waters</h3>
-                        <p className="text-gray-400 text-sm max-w-2xl mx-auto">
-                            Dip into the Sacred Waters to Claim your Blessing
-                        </p>
-                    </div>
-                </div>
-            </footer>
         </div>
     );
 };
