@@ -1,42 +1,43 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { Home } from './components/Home';
-import { Navigation } from './components/Navigation';
-import { Lore } from './components/Lore';
-import { Clans } from './components/Clans';
-import { Voidbeasts } from './components/Voidbeasts';
-import { Community } from './components/Community';
-import { About } from './components/About';
-import { FAQ } from './components/FAQ';
-import { Footer } from './components/Footer';
-import { ProPass } from './components/ProPass';
-import SacredWaters from "./components/SacredWaters"
+import React, { FC, useMemo } from "react";
+import {
+  ConnectionProvider,
+  WalletProvider,
+} from "@solana/wallet-adapter-react";
+import { WalletAdapterNetwork } from "@solana/wallet-adapter-base";
+import {
+  PhantomWalletAdapter,
+  SolflareWalletAdapter,
+  UnsafeBurnerWalletAdapter,
+} from "@solana/wallet-adapter-wallets";
+import {
+  WalletModalProvider,
+  WalletDisconnectButton,
+  WalletMultiButton,
+} from "@solana/wallet-adapter-react-ui";
+import { config } from "./config/config";
+import AppRouter from "./AppRouter";
+import { DataProvider } from "./provider/DataProvider";
+
+// Default styles that can be overridden by your app
+import ("@solana/wallet-adapter-react-ui/styles.css");
 
 function App() {
+  const network = config.SOLANA_RPC;
+  const wallets = useMemo(
+    () => [new PhantomWalletAdapter(), new SolflareWalletAdapter()],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [network]
+  );
   return (
-    <Router>
-      <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900 via-gray-900 to-black text-white relative">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3')] bg-cover bg-center opacity-10 pointer-events-none"></div>
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-gray-900/50 to-gray-900 pointer-events-none"></div>
-        <div className="relative">
-          <Navigation />
-          <main>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/lore" element={<Lore />} />
-              <Route path="/clans" element={<Clans />} />
-              <Route path="/voidbeasts" element={<Voidbeasts />} />
-              <Route path="/community" element={<Community />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/faq" element={<FAQ />} />
-              <Route path="/pro-pass" element={<ProPass />} />
-              <Route path="/sacred-waters" element={<SacredWaters />} />
-            </Routes>
-          </main>
-          <Footer />
-        </div>
-      </div>
-    </Router>
+    <ConnectionProvider endpoint={network}>
+      <WalletProvider wallets={wallets} autoConnect>
+        <WalletModalProvider>
+          <DataProvider>
+            <AppRouter />
+          </DataProvider>
+        </WalletModalProvider>
+      </WalletProvider>
+    </ConnectionProvider>
   );
 }
 

@@ -1,79 +1,103 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Droplet, Wallet, Info, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { motion } from 'framer-motion';
 import waterfountain from '../images/waterfountain.gif'; // Imported GIF
 import NFTCardReveal from './NFTCardReveal'; // Import the reveal component
+import { useAnchorWallet, useConnection, useWallet } from '@solana/wallet-adapter-react';
+import { WalletConnectButton, WalletMultiButton } from '@solana/wallet-adapter-react-ui';
+import { BlessingType, BLESSING_DISTRIBUTION, getBlessingNftDistribution, getBlessingNftMintTransaction, getCollectionInfo, getProPassList, TOTAL_BLESSING_COUNT } from '../utils/solUtils';
+import { config, devmode } from '../config/config';
+import { Keypair, LAMPORTS_PER_SOL, PublicKey, Transaction } from '@solana/web3.js';
+import bs58 from 'bs58'
 
-type BlessingType = '10%' | '20%' | '30%' | '40%' | '50%' | '75%' | '100%' | 'Free Mint';
 
-interface BlessingDistribution {
-    type: BlessingType;
-    count: number;
-    total: number;
-}
 
 const SacredWaters = () => {
-    const [walletConnected, setWalletConnected] = useState(false);
+    const anchorWallet = useAnchorWallet()
+    const wallet = useWallet()
+    const [balance, setBalance] = useState(0);
+    const { connection } = useConnection();
+    const walletConnected = useMemo(() => wallet.connected, [wallet])
+    
     const [showBlessingDetails, setShowBlessingDetails] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [mintResult, setMintResult] = useState<{ blessing: BlessingType } | null>(null);
     const [errorMessage, setErrorMessage] = useState('');
     const [isMinting, setIsMinting] = useState(false);
     const [showTooltip, setShowTooltip] = useState(false);
+    const [propassList, setPropassList] = useState<any[]>([])
+    const [blessingType, setBlessingType] = useState(0)
+    const [reloadData, setReloadData] = useState(true)
 
-    const BLESSING_DISTRIBUTION: BlessingDistribution[] = [
-        { type: '10%', count: 5834, total: 6666 },
-        { type: '20%', count: 2917, total: 3333 },
-        { type: '30%', count: 2083, total: 2500 },
-        { type: '40%', count: 1250, total: 1667 },
-        { type: '50%', count: 833, total: 1250 },
-        { type: '75%', count: 500, total: 750 },
-        { type: '100%', count: 250, total: 417 },
-        { type: 'Free Mint', count: 50, total: 83 },
-    ];
 
-    const MINT_COUNTS = {
-        blessing: {
-            minted: BLESSING_DISTRIBUTION.reduce((sum, b) => sum + b.count, 0),
-            total: BLESSING_DISTRIBUTION.reduce((sum, b) => sum + b.total, 0),
-        },
-    };
+    const [blessingDistributionCounts, setBlessingDistributionCounts] = useState<number[]>(new Array(BLESSING_DISTRIBUTION.length).fill(0))
+    const [numMinted, setNumMinted] = useState(0);
 
-    const USER_BALANCE = {
-        sol: 5.23,
-        proPass: 2,
-    };
 
-    const connectWallet = () => {
-        setWalletConnected(true);
-        setErrorMessage('');
-    };
 
     const handleMint = () => {
-        setIsMinting(true);
-        setTimeout(() => {
-            const availableBlessings = BLESSING_DISTRIBUTION
-                .filter(b => b.count < b.total)
-                .map(b => b.type);
-            const randomBlessing = availableBlessings[
-                Math.floor(Math.random() * availableBlessings.length)
-            ];
-            setMintResult({ blessing: randomBlessing });
-            setIsMinting(false);
-            setShowModal(false);
-        }, 2000);
+        const func = async () => {
+            if(!walletConnected || propassList.length == 0) return
+            setIsMinting(true);
+            const data =  await getBlessingNftMintTransaction(wallet.publicKey!, new PublicKey(propassList[0].id))
+            if(data){
+                let result = false
+                try {
+                    
+                    const nftMint = bs58.decode(data.nftMint)
+                    const nftMintKeypair = Keypair.fromSecretKey(nftMint)
+                    const tx = Transaction.from(bs58.decode(data.rawTx))
+                    tx.sign(nftMintKeypair)
+                    const signature = await  wallet.sendTransaction(tx, connection, {skipPreflight: true})
+                    if(!signature) {
+                        setIsMinting(false)
+                        return
+                    }
+                    const confirmResult = await connection.confirmTransaction(signature, "confirmed")
+                    const status = confirmResult.value;
+                    console.log("status==>", status)
+                    if (status && status.err) {
+                        result = false;
+                        console.log("Transaction failed: ", status.err);
+                    }
+                    else if (status) {
+                        result = true;
+                    }
+                    else {
+                        result = false;
+                    }
+                    
+                    console.log(`View on explorer: https://solscan.io/tx/${signature}${devmode ? "?cluster=devnet" : ""}`);
+                    setTimeout(() => {
+                        setBlessingType(data.blessingType)
+                        setMintResult({ blessing: BLESSING_DISTRIBUTION[data.blessingType].type });
+                        setIsMinting(false);
+                        setReloadData(!reloadData)
+                        setShowModal(false);
+                    }, 200);
+                } catch (error) {
+                    result = false;
+                    setIsMinting(false);
+
+                    console.log(error);
+                } 
+            }
+            
+        }
+
+        func()
     };
 
     // New function for instant test mint
-    const handleTestMint = () => {
-        const availableBlessings = BLESSING_DISTRIBUTION
-            .filter(b => b.count < b.total)
-            .map(b => b.type);
-        const randomBlessing = availableBlessings[
-            Math.floor(Math.random() * availableBlessings.length)
-        ];
-        setMintResult({ blessing: randomBlessing });
-    };
+    // const handleTestMint = () => {
+    //     const availableBlessings = BLESSING_DISTRIBUTION
+    //         .filter(b => b.count < b.total)
+    //         .map(b => b.type);
+    //     const randomBlessing = availableBlessings[
+    //         Math.floor(Math.random() * availableBlessings.length)
+    //     ];
+    //     setMintResult({ blessing: randomBlessing });
+    // };
 
     const handleCloseReveal = () => {
         setMintResult(null); // Clear mintResult to hide the reveal
@@ -88,7 +112,62 @@ const SacredWaters = () => {
         return () => document.removeEventListener('click', handleClickOutside);
     }, []);
 
-    const hasSufficientBalance = USER_BALANCE.proPass >= 1;
+    useEffect(() => {
+        const func = async () => {
+            if(walletConnected){
+                const propassList = await getProPassList(wallet.publicKey!, config.proPassCollection)
+                setPropassList(propassList)
+                console.log("propassList", propassList)
+            }
+        }
+        func()
+    }, [walletConnected, reloadData])
+
+    useEffect(() => {
+        const getGlobalInfo = async ()=> {
+            const blessingCollectionInfo = await getCollectionInfo(config.blessingCollection)
+            console.log("blessingCollectionInfo", blessingCollectionInfo)
+            setNumMinted(blessingCollectionInfo.numMinted)
+            const blessingDistribution = await getBlessingNftDistribution()
+            console.log("blessingNftDistribution", blessingDistribution);
+
+            setBlessingDistributionCounts(blessingDistribution)
+        } 
+        getGlobalInfo()
+    }, [reloadData])
+
+    useEffect(() => {
+        const updateBalance = async () => {
+          if (!connection || !wallet.publicKey) {
+            // console.error("Wallet not connected or connection unavailable");
+            return
+          }
+    
+          try {
+            connection.onAccountChange(
+              wallet.publicKey,
+              (updatedAccountInfo) => {
+                setBalance(updatedAccountInfo.lamports / LAMPORTS_PER_SOL);
+              },
+              "confirmed",
+            );
+    
+            const accountInfo = await connection.getAccountInfo(wallet.publicKey);
+    
+            if (accountInfo) {
+              setBalance(accountInfo.lamports / LAMPORTS_PER_SOL);
+            } else {
+              throw new Error("Account info not found");
+            }
+          } catch (error) {
+            console.error("Failed to retrieve account info:", error);
+          }
+        };
+    
+        updateBalance();
+      }, [connection, wallet.publicKey, reloadData]);
+
+    const hasSufficientBalance = propassList.length >= 1;
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0a0e2a] via-[#0f1a3a] to-[#131629] text-white relative overflow-hidden">
@@ -447,8 +526,8 @@ const SacredWaters = () => {
                     <div className="bg-[#242952] rounded-lg p-6 text-center border border-[#4facfe]/20 mb-10">
                         <p className="text-sm text-gray-400 mb-2">Blessing NFTs Minted</p>
                         <p className="text-3xl font-bold text-[#4facfe]">
-                            {MINT_COUNTS.blessing.minted}
-                            <span className="text-gray-400 text-xl"> / {MINT_COUNTS.blessing.total}</span>
+                            {numMinted}
+                            <span className="text-gray-400 text-xl"> / {TOTAL_BLESSING_COUNT}</span>
                         </p>
                         <button
                             onClick={() => setShowBlessingDetails(!showBlessingDetails)}
@@ -460,10 +539,10 @@ const SacredWaters = () => {
 
                         {showBlessingDetails && (
                             <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-                                {BLESSING_DISTRIBUTION.map((blessing) => (
-                                    <div key={blessing.type} className="bg-[#1a1e3b] p-2 rounded">
-                                        <span className="text-[#4facfe]">{blessing.type}</span>:
-                                        <span className="text-gray-300"> {blessing.count}/{blessing.total}</span>
+                                {blessingDistributionCounts.map((blessing, index) => (
+                                    <div key={index} className="bg-[#1a1e3b] p-2 rounded">
+                                        <span className="text-[#4facfe]">{BLESSING_DISTRIBUTION[index].type}</span>:
+                                        <span className="text-gray-300"> {blessing}/{BLESSING_DISTRIBUTION[index].total}</span>
                                     </div>
                                 ))}
                             </div>
@@ -472,7 +551,7 @@ const SacredWaters = () => {
 
                     {!walletConnected && (
                         <div className="text-center mb-10">
-                            <motion.button
+                            {/* <motion.button
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
                                 onClick={connectWallet}
@@ -480,7 +559,8 @@ const SacredWaters = () => {
                             >
                                 <Wallet className="mr-2 w-5 h-5" />
                                 Connect Wallet
-                            </motion.button>
+                            </motion.button> */}
+                            <WalletMultiButton />
                         </div>
                     )}
 
@@ -490,7 +570,7 @@ const SacredWaters = () => {
                                 <div className="inline-block bg-[#242952] px-6 py-3 rounded-lg border border-[#4facfe]/20">
                                     <p className="text-sm text-gray-400">Wallet Connected</p>
                                     <p className="font-medium">
-                                        {USER_BALANCE.sol.toFixed(2)} SOL | {USER_BALANCE.proPass} PRO Pass
+                                        {balance.toFixed(2)} SOL | {propassList.length} PRO Pass
                                     </p>
                                     <button
                                         className="tooltip-button relative ml-2 text-gray-400 hover:text-[#4facfe]"
@@ -579,7 +659,7 @@ const SacredWaters = () => {
                     )}
 
                     {/* New Test Mint Button */}
-                    <div className="text-center mb-10">
+                    {/* <div className="text-center mb-10">
                         <motion.button
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
@@ -589,13 +669,14 @@ const SacredWaters = () => {
                             <Sparkles className="mr-2 w-5 h-5" />
                             Test Mint (Instant)
                         </motion.button>
-                    </div>
+                    </div> */}
 
                     {/* NFTCardReveal */}
                     {mintResult && (
                         <NFTCardReveal
                             blessing={mintResult.blessing}
                             onClose={handleCloseReveal}
+                            blessingType={blessingType}
                         // Optional: Replace with actual NFT image URL
                         // imageUrl="https://your-nft-image-url.com/image.jpg"
                         />
@@ -721,10 +802,10 @@ const SacredWaters = () => {
                         <div className="mb-6 p-4 bg-[#242952] rounded border border-[#4facfe]/20 relative z-10">
                             <p className="text-sm text-gray-400 mb-2">Your Balance</p>
                             <p className="font-medium">
-                                {USER_BALANCE.sol.toFixed(2)} SOL | {USER_BALANCE.proPass} PRO Pass
+                                {balance.toFixed(2)} SOL | {propassList.length} PRO Pass
                             </p>
                             <p className="text-sm text-gray-400 mt-2">
-                                After mint: {USER_BALANCE.proPass - 1} PRO Pass
+                                After mint: {propassList.length - 1} PRO Pass
                             </p>
                         </div>
 

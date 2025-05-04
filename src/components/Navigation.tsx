@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { PopupNotification } from './PopupNotification';
+import { WalletMu, WalletMultiButton, WalletMultiButtonltiButtonWalletMultiButton } from '@solana/wallet-adapter-react-ui';
 
 export const Navigation: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -177,12 +178,7 @@ export const Navigation: React.FC = () => {
 
           {/* Connect Wallet Button */}
           <div className="hidden md:flex items-center">
-            <button
-              onClick={handleComingSoon}
-              className="px-4 py-2 rounded-md text-sm font-medium text-center bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white transition-all shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/40 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 focus:ring-indigo-500"
-            >
-              Connect Wallet
-            </button>
+            <WalletMultiButton />
           </div>
 
           {/* Mobile Menu Button */}
@@ -287,12 +283,7 @@ export const Navigation: React.FC = () => {
 
 
             <div className="pt-2">
-              <button
-                onClick={handleComingSoon}
-                className="w-full px-4 py-2 rounded-md text-base font-medium text-center bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white transition-all shadow-md shadow-indigo-500/20"
-              >
-                Connect Wallet
-              </button>
+              <WalletMultiButton />
             </div>
           </div>
         </div>

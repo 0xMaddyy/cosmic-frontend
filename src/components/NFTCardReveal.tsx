@@ -4,20 +4,37 @@ import { gsap } from 'gsap';
 import KingErebus from '../images/Voidbeast_Kings/KingErebus.png';
 import aquaSound from '../images/aquaSound.mp3';
 import backgroundGif from '../images/backgroundGif.gif';
-import ten from "../images/Blessing/ten.png"
 import stream from "../images/stream.mp3"
 import calm from "../images/calm.mp3"
+import image10 from "../images/Blessing/10.png"
+import image20 from "../images/Blessing/20.png"
+import image30 from "../images/Blessing/30.png"
+import image40 from "../images/Blessing/40.png"
+import image50 from "../images/Blessing/50.png"
+import image75 from "../images/Blessing/75.png"
+import image100 from "../images/Blessing/100.png"
+import imageFree from "../images/Blessing/FreeMint.png"
 
+const blessintImages = [
+    image10,
+    image20,
+    image30,
+    image40,
+    image50,
+    image75,
+    image100,
+    imageFree,
+]
 
 interface NFTCardRevealProps {
     blessing: string;
-    imageUrl?: string;
+    blessingType: number;
     onClose: () => void;
 }
 
 const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
     blessing,
-    imageUrl = ten,
+    blessingType = 0,
     onClose,
 }) => {
     const cardRef = useRef<HTMLDivElement>(null);
@@ -554,11 +571,11 @@ const NFTCardReveal: React.FC<NFTCardRevealProps> = ({
                     {/* Card Content */}
                     <div className="relative z-10 backface-hidden">
                         <img
-                            src={imageUrl}
+                            src={blessintImages[blessingType]}
                             alt="NFT"
                             className="w-full rounded-lg mb-1.5 sm:mb-2.5"
                             style={{ maxWidth: '100%', height: 'auto' }}
-                            onError={() => console.error('Failed to load image:', imageUrl)}
+                            onError={() => console.error('Failed to load image:', blessintImages[blessingType])}
                         />
                         <div ref={textRef} className="text-center">
                             <h3 className="text-sm sm:text-lg md:text-xl font-bold text-[#4facfe] mb-1 sm:mb-1.5">
