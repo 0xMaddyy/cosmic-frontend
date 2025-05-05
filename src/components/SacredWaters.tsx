@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Droplet, Wallet, Info, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { motion } from 'framer-motion';
-import waterfountain from '../images/waterfountain.gif';
+
 import BlessingNFTReveal from './BlessingNFTReveal';
 import ParentNFTReveal from './ParentNFTReveal';
-import mint from '../images/Blessing/mint.png';
-import parentImage from '../images/Voidbeast_Kings/KingErebus.png';
+
 
 type BlessingType = '10%' | '20%' | '30%' | '40%' | '50%' | '75%' | '100%' | 'Free Mint';
 
@@ -22,6 +21,11 @@ interface MintResult {
     parentName?: string;
     imageUrl?: string;
 }
+
+
+const waterfountain = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328712/waterfountain_k2f04h.gif"
+const mint = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328608/mint_helkqs.png"
+const parentImage = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328244/KingErebus_dmweav.png"
 
 const SacredWaters = () => {
     const [walletConnected, setWalletConnected] = useState(false);
@@ -437,8 +441,8 @@ const SacredWaters = () => {
                                 onClick={() => setShowModal(true)}
                                 disabled={!hasSufficientBalance}
                                 className={`relative px-8 py-4 rounded-lg font-medium text-lg transition-all shadow-lg overflow-hidden group mt-10 mx-auto block ${!hasSufficientBalance
-                                        ? 'bg-gray-600 cursor-not-allowed'
-                                        : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
+                                    ? 'bg-gray-600 cursor-not-allowed'
+                                    : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
                                     }`}
                             >
                                 <span className="relative z-10 flex items-center justify-center">
@@ -480,7 +484,7 @@ const SacredWaters = () => {
                     )}
 
                     {/* Test Mint Buttons */}
-                    <div className="text-center mb-10 flex flex-col sm:flex-row justify-center gap-4">
+                    {/* <div className="text-center mb-10 flex flex-col sm:flex-row justify-center gap-4">
                         <motion.button
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
@@ -499,7 +503,7 @@ const SacredWaters = () => {
                             <Sparkles className="mr-2 w-5 h-5" />
                             Test Parent Mint (Instant)
                         </motion.button>
-                    </div>
+                    </div> */}
 
                     {/* NFT Reveal */}
                     {mintResult && (
@@ -625,8 +629,8 @@ const SacredWaters = () => {
                                 onClick={handleMint}
                                 disabled={isMinting}
                                 className={`flex-1 px-4 py-3 rounded transition-colors ${isMinting
-                                        ? 'bg-[#4facfe]/50 cursor-not-allowed'
-                                        : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
+                                    ? 'bg-[#4facfe]/50 cursor-not-allowed'
+                                    : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
                                     }`}
                             >
                                 {isMinting ? (

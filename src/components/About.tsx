@@ -69,13 +69,13 @@ export const About = () => {
         {/* Video Section */}
         <div className="mb-16 flex justify-center">
           <div className="relative w-[560px] h-[315px] bg-gray-900 rounded-lg overflow-hidden">
-            <iframe 
+            <iframe
               className="absolute inset-0 w-full h-full"
               src="https://www.youtube-nocookie.com/embed/FHV1sfIqkkc"
-              title="YouTube video player" 
-              frameBorder="0" 
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-              referrerPolicy="strict-origin-when-cross-origin" 
+              title="YouTube video player"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
             ></iframe>
           </div>
@@ -103,7 +103,7 @@ export const About = () => {
               </div>
 
               <div className="space-y-4">
-                <a 
+                <a
                   href="https://presale.magiceden.us/pay/67eaef9d50a9bff42d3ddd72"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -112,7 +112,7 @@ export const About = () => {
                   <p className="text-lg font-medium text-indigo-400">Pro Pass Mint Cost: 0.1 SOL</p>
                 </a>
 
-                <button 
+                <button
                   onClick={handleComingSoon}
                   className="w-full bg-indigo-900/20 rounded-lg p-4 border border-indigo-500/20 text-center hover:bg-indigo-900/30 transition-colors"
                 >
@@ -160,17 +160,17 @@ export const About = () => {
             Be part of this revolutionary NFT project where your Cosmic Capybara or Voidbeast evolves and grows with your journey through the cosmos.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button 
+            <button
               onClick={handleComingSoon}
               className="px-8 py-4 rounded-lg text-white font-medium bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 transition-all shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/50 flex items-center justify-center gap-2"
             >
               <Wallet className="w-5 h-5" />
               Connect Wallet
             </button>
-            <a 
+            <a
               href="https://docs.google.com/document/d/1-VdmCFI0LOI9E-Ih1UPaJjZ3lPhM6QtSC58VuPdPpbQ/edit?usp=drivesdk"
               target="_blank"
-              rel="noopener noreferrer" 
+              rel="noopener noreferrer"
               className="px-8 py-4 rounded-lg text-white font-medium border border-white/20 hover:bg-white/10 transition-all flex items-center justify-center gap-2"
             >
               <ScrollText className="w-5 h-5" />

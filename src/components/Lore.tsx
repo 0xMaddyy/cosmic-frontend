@@ -123,17 +123,15 @@ export const Lore = () => {
                 <button
                   key={section.id}
                   onClick={() => scrollToSection(index)}
-                  className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all ${
-                    isActive
+                  className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all ${isActive
                       ? `bg-${section.color}-900/80 border border-${section.color}-400`
                       : 'bg-gray-800/50 hover:bg-gray-700/50'
-                  }`}
+                    }`}
                   title={section.title}
                 >
                   <Icon
-                    className={`w-5 h-5 ${
-                      isActive ? `text-${section.color}-400` : 'text-gray-400'
-                    }`}
+                    className={`w-5 h-5 ${isActive ? `text-${section.color}-400` : 'text-gray-400'
+                      }`}
                   />
                 </button>
               );
@@ -162,11 +160,10 @@ export const Lore = () => {
               <button
                 key={section.id}
                 onClick={() => scrollToSection(index)}
-                className={`px-3 py-1 text-xs rounded-full ${
-                  activeSection === index
+                className={`px-3 py-1 text-xs rounded-full ${activeSection === index
                     ? `bg-${section.color}-900/80 border border-${section.color}-400 text-${section.color}-400`
                     : 'bg-gray-800/50 text-gray-400 hover:bg-gray-700/50'
-                }`}
+                  }`}
               >
                 {section.title.split('.')[1].trim()}
               </button>

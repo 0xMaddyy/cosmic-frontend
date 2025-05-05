@@ -1,10 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { gsap } from 'gsap';
-import KingErebus from '../images/Voidbeast_Kings/KingErebus.png';
-import calm from '../images/calm.mp3';
-import backgroundGif from '../images/fiction.gif';
-import placeholderImage from '../images/Blessing/ten.png';
+
+
 
 interface ParentNFTRevealProps {
     parentImageUrl?: string;
@@ -12,8 +10,11 @@ interface ParentNFTRevealProps {
     onClose: () => void;
 }
 
+const placeholderImage = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328608/mint_helkqs.png"
+const backgroundGif = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328753/backgroundGif_kpognw.gif"
+const calm = "https://res.cloudinary.com/seyi-codes/video/upload/v1746328817/calm_uuqpyr.mp3"
 const ParentNFTReveal: React.FC<ParentNFTRevealProps> = ({
-    parentImageUrl = KingErebus,
+    parentImageUrl = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328244/KingErebus_dmweav.png",
     parentName = 'Unknown Parent',
     onClose,
 }) => {
@@ -452,10 +453,10 @@ const ParentNFTReveal: React.FC<ParentNFTRevealProps> = ({
                                 top: `${Math.random() * 100}%`,
                                 left: `${Math.random() * 100}%`,
                                 boxShadow: `0 0 6px ${i % 3 === 0
-                                        ? 'rgba(79,172,254,0.9)'
-                                        : i % 3 === 1
-                                            ? 'rgba(157,113,234,0.9)'
-                                            : 'rgba(255,255,255,0.9)'
+                                    ? 'rgba(79,172,254,0.9)'
+                                    : i % 3 === 1
+                                        ? 'rgba(157,113,234,0.9)'
+                                        : 'rgba(255,255,255,0.9)'
                                     }`,
                                 transform: `translateZ(${Math.random() * 50 - 25}px)`,
                                 willChange: 'transform, opacity',

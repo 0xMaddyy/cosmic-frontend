@@ -1,15 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Shield, Star, Sparkles, Compass, Globe, Users, ScrollText, ArrowRight, Coins, Wallet } from 'lucide-react';
 import { PopupNotification } from './PopupNotification';
 
 export const Home = () => {
   const [showPopup, setShowPopup] = useState(false);
+  const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+  const videoRef = useRef(null);
 
   const handleComingSoon = (e: React.MouseEvent) => {
     e.preventDefault();
     setShowPopup(true);
     setTimeout(() => setShowPopup(false), 2000);
+  };
+
+  // Handle video load event
+  const handleVideoLoaded = () => {
+    setIsVideoLoaded(true);
   };
 
   return (
@@ -49,14 +56,17 @@ export const Home = () => {
               </Link>
             </div>
 
-            {/* GIF Section */}
+            {/* Video Section (replacing GIF) */}
             <div className="mt-8 mb-0 flex justify-center">
               <div className="relative w-[478px] h-[735px] bg-gray-900 rounded-lg overflow-hidden">
-                <img
-                  src="/fastshuffle.gif"
+                {/* Loading placeholder */}
+                <img src='https://res.cloudinary.com/seyi-codes/image/upload/v1746432414/fastshuffle_rqbuwa.gif'
+
                   alt="Cosmic Capybara"
                   className="absolute inset-0 w-full h-full object-cover"
                 />
+
+
               </div>
             </div>
           </div>

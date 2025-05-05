@@ -91,14 +91,14 @@ export const FAQ = () => {
     }
   ];
 
-  const [openQuestions, setOpenQuestions] = useState<{[key: string]: boolean}>({});
+  const [openQuestions, setOpenQuestions] = useState<{ [key: string]: boolean }>({});
   const [activeCategory, setActiveCategory] = useState<number>(0);
   const [animatingCategory, setAnimatingCategory] = useState<boolean>(false);
   const [showFloatingNav, setShowFloatingNav] = useState<boolean>(false);
   const [highlightedQuestion, setHighlightedQuestion] = useState<string | null>(null);
-  const [particles, setParticles] = useState<{x: number, y: number, size: number, color: string, speed: number}[]>([]);
+  const [particles, setParticles] = useState<{ x: number, y: number, size: number, color: string, speed: number }[]>([]);
   const categoryRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const questionRefs = useRef<{[key: string]: HTMLDivElement | null}>({});
+  const questionRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
   // Initialize category refs
   useEffect(() => {
@@ -109,21 +109,21 @@ export const FAQ = () => {
   useEffect(() => {
     const handleScroll = () => {
       setShowFloatingNav(window.scrollY > 300);
-      
+
       // Determine active category based on scroll position
-      const categoryPositions = categoryRefs.current.map(ref => 
+      const categoryPositions = categoryRefs.current.map(ref =>
         ref ? ref.getBoundingClientRect().top : 0
       );
-      
+
       const activeIndex = categoryPositions.findIndex(
         position => position > 0 && position < 300
       );
-      
+
       if (activeIndex !== -1 && activeIndex !== activeCategory) {
         setActiveCategory(activeIndex);
       }
     };
-    
+
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, [activeCategory]);
@@ -138,11 +138,11 @@ export const FAQ = () => {
       color: colors[Math.floor(Math.random() * colors.length)],
       speed: Math.random() * 1 + 0.5
     }));
-    
+
     setParticles(newParticles);
-    
+
     const moveParticles = () => {
-      setParticles(prev => 
+      setParticles(prev =>
         prev.map(particle => ({
           ...particle,
           y: particle.y - particle.speed,
@@ -155,14 +155,14 @@ export const FAQ = () => {
         }))
       );
     };
-    
+
     const intervalId = setInterval(moveParticles, 50);
     return () => clearInterval(intervalId);
   }, []);
 
   const toggleQuestion = (categoryIndex: number, questionIndex: number) => {
     const key = `${categoryIndex}-${questionIndex}`;
-    
+
     // Create explosion effect
     if (!openQuestions[key]) {
       const questionElement = questionRefs.current[key];
@@ -171,12 +171,12 @@ export const FAQ = () => {
         createExplosion(rect.left + rect.width / 2, rect.top + rect.height / 2);
       }
     }
-    
+
     setOpenQuestions(prev => ({
       ...prev,
       [key]: !prev[key]
     }));
-    
+
     // Highlight the question briefly
     setHighlightedQuestion(key);
     setTimeout(() => setHighlightedQuestion(null), 1000);
@@ -185,7 +185,7 @@ export const FAQ = () => {
   const scrollToCategory = (index: number) => {
     setAnimatingCategory(true);
     setTimeout(() => setAnimatingCategory(false), 500);
-    
+
     const categoryElement = categoryRefs.current[index];
     if (categoryElement) {
       categoryElement.scrollIntoView({ behavior: 'smooth' });
@@ -205,7 +205,7 @@ export const FAQ = () => {
       {/* Floating particles background */}
       <div className="fixed inset-0 pointer-events-none z-0">
         {particles.map((particle, index) => (
-          <div 
+          <div
             key={index}
             className="absolute rounded-full opacity-30"
             style={{
@@ -228,14 +228,13 @@ export const FAQ = () => {
               const Icon = category.icon;
               const isActive = activeCategory === index;
               return (
-                <button 
+                <button
                   key={category.name}
                   onClick={() => scrollToCategory(index)}
-                  className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all ${
-                    isActive 
-                      ? `bg-${category.color}-900/80 border border-${category.color}-400` 
+                  className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all ${isActive
+                      ? `bg-${category.color}-900/80 border border-${category.color}-400`
                       : 'bg-gray-800/50 hover:bg-gray-700/50'
-                  }`}
+                    }`}
                   title={category.name}
                 >
                   <Icon className={`w-5 h-5 ${isActive ? `text-${category.color}-400` : 'text-gray-400'}`} />
@@ -252,7 +251,7 @@ export const FAQ = () => {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-indigo-900/30 rounded-full blur-3xl -z-10"></div>
           <div className="absolute bottom-0 left-1/4 w-48 h-48 bg-purple-900/20 rounded-full blur-3xl -z-10"></div>
           <div className="absolute top-1/2 right-1/4 w-56 h-56 bg-blue-900/20 rounded-full blur-3xl -z-10"></div>
-          
+
           <h1 className="text-5xl sm:text-6xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 drop-shadow-lg animate-pulse">
             Frequently Asked Questions
           </h1>
@@ -266,7 +265,7 @@ export const FAQ = () => {
           <div className="relative">
             <div className="absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-gray-900 to-transparent z-10"></div>
             <div className="absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-gray-900 to-transparent z-10"></div>
-            
+
             <div className={`flex space-x-4 py-4 px-6 overflow-x-auto scrollbar-hide transition-transform duration-500 ${animatingCategory ? 'scale-95' : 'scale-100'}`}>
               {categories.map((category, index) => {
                 const Icon = category.icon;
@@ -275,19 +274,17 @@ export const FAQ = () => {
                   <button
                     key={category.name}
                     onClick={() => scrollToCategory(index)}
-                    className={`flex-shrink-0 group relative ${
-                      isActive 
-                        ? `bg-${category.color}-900/30 border-${category.color}-500` 
+                    className={`flex-shrink-0 group relative ${isActive
+                        ? `bg-${category.color}-900/30 border-${category.color}-500`
                         : 'bg-white/5 border-white/10 hover:bg-white/10'
-                    } backdrop-blur-sm border rounded-lg p-4 w-48 h-32 transition-all duration-300 transform ${
-                      isActive ? 'scale-105 shadow-lg shadow-indigo-500/20' : 'scale-100'
-                    }`}
+                      } backdrop-blur-sm border rounded-lg p-4 w-48 h-32 transition-all duration-300 transform ${isActive ? 'scale-105 shadow-lg shadow-indigo-500/20' : 'scale-100'
+                      }`}
                   >
                     <div className="absolute inset-0 bg-gradient-to-br from-transparent to-black/20 rounded-lg"></div>
                     <div className="relative h-full flex flex-col items-center justify-center">
                       <Icon className={`w-8 h-8 mb-3 ${isActive ? `text-${category.color}-400` : 'text-gray-400'} group-hover:scale-110 transition-transform`} />
                       <span className={`text-sm font-medium ${isActive ? `text-${category.color}-300` : 'text-gray-300'} text-center`}>{category.name}</span>
-                      
+
                       {/* Animated indicator for active category */}
                       {isActive && (
                         <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-12 h-1 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500"></div>
@@ -305,7 +302,7 @@ export const FAQ = () => {
           {categories.map((category, categoryIndex) => {
             const Icon = category.icon;
             return (
-              <div 
+              <div
                 key={category.name}
                 id={category.name.toLowerCase().replace(/\s+/g, '-')}
                 className="scroll-mt-20"
@@ -315,7 +312,7 @@ export const FAQ = () => {
                   {/* Background glow effect */}
                   <div className={`absolute -top-10 -left-10 w-64 h-64 bg-${category.color}-900/20 rounded-full blur-3xl -z-10`}></div>
                   <div className={`absolute -bottom-10 -right-10 w-64 h-64 bg-${category.color}-900/10 rounded-full blur-3xl -z-10`}></div>
-                  
+
                   {/* Category header */}
                   <div className="flex items-center gap-4 mb-8">
                     <div className={`w-16 h-16 rounded-full bg-${category.color}-900/30 border-2 border-${category.color}-500/50 flex items-center justify-center relative shadow-lg shadow-${category.color}-900/20`}>
@@ -327,23 +324,21 @@ export const FAQ = () => {
                       <div className={`h-1 w-20 bg-gradient-to-r from-${category.color}-500 to-transparent rounded-full mt-2`}></div>
                     </div>
                   </div>
-                  
+
                   {/* Questions */}
                   <div className="space-y-6">
                     {category.questions.map((item, questionIndex) => {
                       const key = `${categoryIndex}-${questionIndex}`;
                       const isOpen = openQuestions[key];
                       const isHighlighted = highlightedQuestion === key;
-                      
+
                       return (
                         <div
                           key={questionIndex}
                           ref={el => questionRefs.current[key] = el}
-                          className={`bg-white/5 backdrop-blur-sm border rounded-lg overflow-hidden transition-all duration-500 ${
-                            isOpen ? 'shadow-lg shadow-indigo-500/10' : ''
-                          } ${
-                            isHighlighted ? `border-${category.color}-500 shadow-${category.color}-500/30` : 'border-white/10'
-                          }`}
+                          className={`bg-white/5 backdrop-blur-sm border rounded-lg overflow-hidden transition-all duration-500 ${isOpen ? 'shadow-lg shadow-indigo-500/10' : ''
+                            } ${isHighlighted ? `border-${category.color}-500 shadow-${category.color}-500/30` : 'border-white/10'
+                            }`}
                         >
                           <button
                             className="w-full px-6 py-5 text-left flex items-center justify-between group"
@@ -352,9 +347,8 @@ export const FAQ = () => {
                             <span className={`font-medium text-lg ${isOpen ? `text-${category.color}-300` : 'text-gray-200'} group-hover:text-${category.color}-300 transition-colors`}>
                               {item.q}
                             </span>
-                            <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${
-                              isOpen ? `bg-${category.color}-900 text-${category.color}-400` : 'bg-gray-800 text-gray-400'
-                            } group-hover:bg-${category.color}-900 group-hover:text-${category.color}-400`}>
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${isOpen ? `bg-${category.color}-900 text-${category.color}-400` : 'bg-gray-800 text-gray-400'
+                              } group-hover:bg-${category.color}-900 group-hover:text-${category.color}-400`}>
                               {isOpen ? (
                                 <ChevronUp className="w-5 h-5" />
                               ) : (
@@ -362,12 +356,11 @@ export const FAQ = () => {
                               )}
                             </div>
                           </button>
-                          
+
                           {/* Answer with animation */}
-                          <div 
-                            className={`overflow-hidden transition-all duration-500 ease-in-out ${
-                              isOpen ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'
-                            }`}
+                          <div
+                            className={`overflow-hidden transition-all duration-500 ease-in-out ${isOpen ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'
+                              }`}
                           >
                             <div className={`px-6 pb-6 text-gray-300 whitespace-pre-line border-t border-${category.color}-500/20 pt-4`}>
                               {item.a.split('\n\n').map((paragraph, i) => (
@@ -390,7 +383,7 @@ export const FAQ = () => {
         {/* Still Have Questions - Interactive Section */}
         <div className="mt-32 relative">
           <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/30 via-purple-900/20 to-pink-900/30 rounded-3xl blur-xl -z-10"></div>
-          
+
           <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl p-10 relative overflow-hidden">
             {/* Animated background elements */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden">
@@ -398,22 +391,22 @@ export const FAQ = () => {
               <div className="absolute bottom-10 right-10 w-40 h-40 bg-purple-500/10 rounded-full animate-pulse delay-700"></div>
               <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-pink-500/5 rounded-full animate-pulse delay-1000"></div>
             </div>
-            
+
             <div className="relative z-10 text-center">
               <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 mb-6 shadow-lg shadow-indigo-500/30">
                 <Rocket className="w-10 h-10 text-white" />
               </div>
-              
+
               <h2 className="text-3xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
                 Still Have Questions?
               </h2>
-              
+
               <p className="text-gray-300 mb-10 max-w-2xl mx-auto text-lg">
                 Can't find the answer you're looking for? Join our community for real-time support and discussions.
               </p>
-              
+
               <div className="flex flex-col sm:flex-row gap-6 justify-center">
-                <a 
+                <a
                   href="https://discord.gg/cosmiccapybaras"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -431,8 +424,8 @@ export const FAQ = () => {
                     <span>Join Discord</span>
                   </div>
                 </a>
-                
-                <a 
+
+                <a
                   href="#contact"
                   className="group relative px-8 py-4 rounded-lg text-white font-medium overflow-hidden"
                 >
@@ -450,7 +443,7 @@ export const FAQ = () => {
           </div>
         </div>
       </div>
-      
+
       {/* Add CSS for animations */}
       <style>{`
         @keyframes question-explosion {

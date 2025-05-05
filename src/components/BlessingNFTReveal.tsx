@@ -1,16 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { gsap } from 'gsap';
-import ten from '../images/Blessing/ten.png';
-import calm from '../images/calm.mp3';
-import backgroundGif from '../images/backgroundGif.gif';
-import placeholderImage from '../images/Blessing/ten.png';
+
+
+
+
 
 interface BlessingNFTRevealProps {
     blessing?: string;
     imageUrl?: string;
     onClose: () => void;
 }
+
+const backgroundGif = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328753/backgroundGif_kpognw.gif"
+const ten = "https://res.cloudinary.com/seyi-codes/image/upload/v1746329701/ten_evry05.png"
+const placeholderImage = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328608/mint_helkqs.png"
+const calm = "https://res.cloudinary.com/seyi-codes/video/upload/v1746328817/calm_uuqpyr.mp3"
 
 const BlessingNFTReveal: React.FC<BlessingNFTRevealProps> = ({
     blessing = 'Unknown Blessing',
