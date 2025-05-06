@@ -46,10 +46,10 @@ export const Footer = () => {
                 </Link>
               </li>
               <li>
-                <a 
-                  href="https://discord.gg/cosmiccapybaras" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
+                <a
+                  href="https://discord.gg/cosmiccapybaras"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-base text-gray-300 hover:text-indigo-400 flex items-center gap-2"
                 >
                   <Shield className="h-4 w-4" />
@@ -57,10 +57,10 @@ export const Footer = () => {
                 </a>
               </li>
               <li>
-                <a 
-                  href="https://docs.google.com/document/d/1UENRJ8GB06NIDqkaB5FxgE2HmPUa2LywCkux9IaQFe8/edit?usp=drivesdk" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
+                <a
+                  href="https://docs.google.com/document/d/1UENRJ8GB06NIDqkaB5FxgE2HmPUa2LywCkux9IaQFe8/edit?usp=drivesdk"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-base text-gray-300 hover:text-indigo-400 flex items-center gap-2"
                 >
                   <FileText className="h-4 w-4" />
@@ -68,10 +68,10 @@ export const Footer = () => {
                 </a>
               </li>
               <li>
-                <a 
-                  href="https://docs.google.com/document/d/1-VdmCFI0LOI9E-Ih1UPaJjZ3lPhM6QtSC58VuPdPpbQ/edit?usp=drivesdk" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
+                <a
+                  href="https://docs.google.com/document/d/1-VdmCFI0LOI9E-Ih1UPaJjZ3lPhM6QtSC58VuPdPpbQ/edit?usp=drivesdk"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-base text-gray-300 hover:text-indigo-400 flex items-center gap-2"
                 >
                   <ScrollText className="h-4 w-4" />

@@ -1,10 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { gsap } from 'gsap';
-import KingErebus from '../images/Voidbeast_Kings/KingErebus.png';
-import calm from '../images/calm.mp3';
-import backgroundGif from '../images/fiction.gif';
-import placeholderImage from '../images/Blessing/ten.png';
+
+
 
 interface ParentNFTRevealProps {
     parentImageUrl?: string;
@@ -12,8 +10,11 @@ interface ParentNFTRevealProps {
     onClose: () => void;
 }
 
+const placeholderImage = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328608/mint_helkqs.png"
+const backgroundGif = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328753/backgroundGif_kpognw.gif"
+const calm = "https://res.cloudinary.com/seyi-codes/video/upload/v1746328817/calm_uuqpyr.mp3"
 const ParentNFTReveal: React.FC<ParentNFTRevealProps> = ({
-    parentImageUrl = KingErebus,
+    parentImageUrl = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328244/KingErebus_dmweav.png",
     parentName = 'Unknown Parent',
     onClose,
 }) => {
@@ -26,7 +27,7 @@ const ParentNFTReveal: React.FC<ParentNFTRevealProps> = ({
     const flareRefs = useRef<HTMLDivElement[]>([]);
     const sparkleRefs = useRef<HTMLDivElement[]>([]);
     const trailRef = useRef<HTMLDivElement>(null);
-    const closeButtonRef = useRef<HTMLButtonElement>(null); // Added for close button
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const gifRef = useRef<HTMLImageElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -67,7 +68,7 @@ const ParentNFTReveal: React.FC<ParentNFTRevealProps> = ({
         gsap.set(flareRefs.current, { scale: 0, opacity: 0 });
         gsap.set(sparkleRefs.current, { opacity: 0 });
         gsap.set(trailRef.current, { scale: 0, opacity: 0 });
-        gsap.set(closeButtonRef.current, { scale: 1, opacity: 1, rotation: 0, translateZ: 20 });
+        gsap.set(closeButtonRef.current, { scale: 1, opacity: 1, rotation: 0, translateZ: 30 });
 
         // Animation Sequence
         if (showGif && gifRef.current) {
@@ -242,9 +243,9 @@ const ParentNFTReveal: React.FC<ParentNFTRevealProps> = ({
                 '-=1'
             );
 
-        // Improved Mouse Tracking for 3D Tilt Effect
-        const setCardTransform = gsap.quickSetter(cardRef.current, 'css'); // Fast setter for transforms
-        const setButtonTransform = gsap.quickSetter(closeButtonRef.current, 'css'); // Setter for close button
+        // Mouse Tracking for 3D Tilt Effect
+        const setCardTransform = gsap.quickSetter(cardRef.current, 'css');
+        const setButtonTransform = gsap.quickSetter(closeButtonRef.current, 'css');
         let isHovering = false;
 
         const handleMouseMove = (e: MouseEvent) => {
@@ -261,15 +262,15 @@ const ParentNFTReveal: React.FC<ParentNFTRevealProps> = ({
 
             // Normalize tilt angles (max 20 degrees)
             const maxTilt = 20;
-            const tiltX = -(mouseY / (rect.height / 2)) * maxTilt; // Invert Y for natural tilt
+            const tiltX = -(mouseY / (rect.height / 2)) * maxTilt;
             const tiltY = (mouseX / (rect.width / 2)) * maxTilt;
 
-            // Dynamic Z-depth based on mouse distance from center
+            // Dynamic Z-depth
             const distance = Math.sqrt(mouseX ** 2 + mouseY ** 2);
             const maxDistance = Math.sqrt((rect.width / 2) ** 2 + (rect.height / 2) ** 2);
-            const zDepth = 50 + (1 - distance / maxDistance) * 20; // Pop out more when mouse is closer to center
+            const zDepth = 50 + (1 - distance / maxDistance) * 20;
 
-            // Apply transform with damping
+            // Apply card transform
             setCardTransform({
                 rotateX: tiltX,
                 rotateY: tiltY,
@@ -277,11 +278,11 @@ const ParentNFTReveal: React.FC<ParentNFTRevealProps> = ({
                 transformPerspective: 1000,
             });
 
-            // Tilt close button slightly to match card
+            // Minimal tilt for close button to keep it stable
             setButtonTransform({
-                rotateX: tiltX * 0.5, // Less tilt for button
-                rotateY: tiltY * 0.5,
-                translateZ: 20 + zDepth * 0.2, // Sync Z-depth subtly
+                rotateX: tiltX * 0.2,
+                rotateY: tiltY * 0.2,
+                translateZ: 30 + zDepth * 0.1,
             });
         };
 
@@ -289,7 +290,7 @@ const ParentNFTReveal: React.FC<ParentNFTRevealProps> = ({
             if (!cardRef.current || !closeButtonRef.current) return;
             isHovering = false;
 
-            // Smoothly reset to default with spring-like easing
+            // Smoothly reset
             gsap.to(cardRef.current, {
                 rotateX: 0,
                 rotateY: 0,
@@ -300,7 +301,7 @@ const ParentNFTReveal: React.FC<ParentNFTRevealProps> = ({
             gsap.to(closeButtonRef.current, {
                 rotateX: 0,
                 rotateY: 0,
-                translateZ: 20,
+                translateZ: 30,
                 duration: 0.6,
                 ease: 'elastic.out(1, 0.5)',
             });
@@ -383,10 +384,10 @@ const ParentNFTReveal: React.FC<ParentNFTRevealProps> = ({
                             console.log('Close button clicked');
                             onClose();
                         }}
-                        className="absolute top-1.5 sm:top-2 right-1.5 sm:right-2 text-gray-300 hover:text-white z-20 transition-all duration-200 hover:scale-110 hover:shadow-[0_0_10px_rgba(79,172,254,0.7)] bg-[#1a1e3b]/80 rounded-full p-1.5"
-                        style={{ transform: 'translateZ(20px)', transformStyle: 'preserve-3d' }}
+                        className="absolute top-2 sm:top-3 right-2 sm:right-3 text-gray-300 hover:text-white z-30 transition-all duration-200 hover:scale-125 hover:shadow-[0_0_15px_rgba(79,172,254,1)] bg-[#1a1e3b]/90 rounded-full p-2 cursor-pointer"
+                        style={{ transform: 'translateZ(30px)', transformStyle: 'preserve-3d' }}
                     >
-                        <X className="w-4 sm:w-5 h-4 sm:h-5" />
+                        <X className="w-5 sm:w-6 h-5 sm:h-6" />
                     </button>
 
                     {/* Glowing Trail */}
@@ -452,10 +453,10 @@ const ParentNFTReveal: React.FC<ParentNFTRevealProps> = ({
                                 top: `${Math.random() * 100}%`,
                                 left: `${Math.random() * 100}%`,
                                 boxShadow: `0 0 6px ${i % 3 === 0
-                                        ? 'rgba(79,172,254,0.9)'
-                                        : i % 3 === 1
-                                            ? 'rgba(157,113,234,0.9)'
-                                            : 'rgba(255,255,255,0.9)'
+                                    ? 'rgba(79,172,254,0.9)'
+                                    : i % 3 === 1
+                                        ? 'rgba(157,113,234,0.9)'
+                                        : 'rgba(255,255,255,0.9)'
                                     }`,
                                 transform: `translateZ(${Math.random() * 50 - 25}px)`,
                                 willChange: 'transform, opacity',
@@ -470,7 +471,7 @@ const ParentNFTReveal: React.FC<ParentNFTRevealProps> = ({
                             ref={(el) => {
                                 if (el) flareRefs.current[i] = el;
                             }}
-                            className="absolute w-2 sm:w-3 h-20 sm:h-24 md:h-32 bg-gradient-to-b from-[#4facfe]/80 to-[#9d71ea]/80"
+                            className="absolute w-2 sm:w-3 h-20 sm:h-24 md:h-32 bg-gradient-to-b from-[#4facfe]/80 to-[#9d71ealden]/80"
                             style={{
                                 top: '50%',
                                 left: '50%',

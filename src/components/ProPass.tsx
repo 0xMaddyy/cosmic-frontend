@@ -12,88 +12,88 @@ export const ProPass = () => {
   };
 
   const projects = [
-    { 
-      name: "Pudgy Penguins", 
+    {
+      name: "Pudgy Penguins",
       twitter: "pudgypenguins",
       link: "https://presale.magiceden.us/pay/67eafabd2fb30db52111180f"
     },
-    { 
-      name: "NodeMonkes", 
+    {
+      name: "NodeMonkes",
       twitter: "NodeMonkes",
       link: "https://presale.magiceden.us/pay/67eafc242fb30db521111ccb"
     },
-    { 
-      name: "Bored Ape Yacht Club", 
+    {
+      name: "Bored Ape Yacht Club",
       twitter: "BoredApeYC",
       link: "https://presale.magiceden.us/pay/67eafe0844d7a5c906840d97"
     },
-    { 
-      name: "CryptoPunks", 
+    {
+      name: "CryptoPunks",
       twitter: "cryptopunksnfts",
       link: "https://presale.magiceden.us/pay/67eafdbd44d7a5c906840bb2"
     },
-    { 
-      name: "Mad Lads", 
+    {
+      name: "Mad Lads",
       twitter: "MadLadsNFT",
       link: "https://presale.magiceden.us/pay/67eafee4adae83a6e0a7561a"
     },
-    { 
-      name: "The Sad Times NFT", 
+    {
+      name: "The Sad Times NFT",
       twitter: "thesadtimesco",
       link: "https://presale.magiceden.us/pay/67eaff48b58a09e269cd39bb"
     },
-    { 
-      name: "Azuki", 
+    {
+      name: "Azuki",
       twitter: "Azuki",
       link: "https://presale.magiceden.us/pay/67eaffa202f7bf86e76ffe8c"
     },
-    { 
-      name: "Doodles", 
+    {
+      name: "Doodles",
       twitter: "doodles",
       link: "https://presale.magiceden.us/pay/67eaffefca35175e7866eeb5"
     },
-    { 
-      name: "ARC Stellars", 
+    {
+      name: "ARC Stellars",
       twitter: "arcthecommunity",
       link: "https://presale.magiceden.us/pay/67eb0096ece3bb17e5218daf"
     },
-    { 
-      name: "Claynosaurz", 
+    {
+      name: "Claynosaurz",
       twitter: "Claynosaurz",
       link: "https://presale.magiceden.us/pay/67eb0126aedc8715c1fe2259"
     },
-    { 
-      name: "Mocaverse", 
+    {
+      name: "Mocaverse",
       twitter: "Moca_Network",
       link: "https://presale.magiceden.us/pay/67eb0183e1b0e13c264df016"
     },
-    { 
-      name: "Critters Quest", 
+    {
+      name: "Critters Quest",
       twitter: "CrittersQuest",
       link: "https://presale.magiceden.us/pay/67eb01eeaedc8715c1fe26a3"
     },
-    { 
-      name: "OCH", 
+    {
+      name: "OCH",
       twitter: "onchainheroes",
       link: "https://presale.magiceden.us/pay/67eb026144d7a5c90684242c"
     },
-    { 
-      name: "DeGods", 
+    {
+      name: "DeGods",
       twitter: "DeGodsNFT",
       link: "https://presale.magiceden.us/pay/67eb02a7a59b9ab309fe08d0"
     },
-    { 
-      name: "Retardio Cousins", 
+    {
+      name: "Retardio Cousins",
       twitter: "retardiolove",
       link: "https://presale.magiceden.us/pay/67eb02fbadae83a6e0a76c6a"
     },
-    { 
-      name: "Famous Fox Federation", 
+    {
+      name: "Famous Fox Federation",
       twitter: "FamousFoxFed",
       link: "https://presale.magiceden.us/pay/67eb0347adae83a6e0a76e26"
     },
-    { 
-      name: "Lifinity Flares", 
+    {
+      name: "Lifinity Flares",
       twitter: "lifinity_io",
       link: "https://presale.magiceden.us/pay/67eb038f02f7bf86e770127e"
     }
@@ -120,9 +120,9 @@ export const ProPass = () => {
             {/* Pro Pass Image */}
             <div className="aspect-[16/9] rounded-xl overflow-hidden bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 p-1">
               <div className="w-full h-full rounded-lg relative overflow-hidden">
-                <img 
-                  src="/pro_pass.gif" 
-                  alt="Pro Pass" 
+                <img
+                  src="/pro_pass.gif"
+                  alt="Pro Pass"
                   className="w-full h-full object-cover"
                 />
               </div>

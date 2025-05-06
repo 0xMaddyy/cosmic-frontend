@@ -2,16 +2,16 @@ import React from 'react';
 import { Crown, ArrowRight } from 'lucide-react';
 
 // Import leader images
-import KingNocturn from '../images/Voidbeast_Kings/KingNocturn.png';
-import KingNymbros from '../images/Voidbeast_Kings/KingNymbros.png';
-import KingPyros from '../images/Voidbeast_Kings/KingPyros.png';
-import KingScoria from '../images/Voidbeast_Kings/KingScoria.png';
-import KingNoctilux from '../images/Voidbeast_Kings/KingNoctilux.png';
-import KingUmbriel from '../images/Voidbeast_Kings/KingUmbriel.png';
-import KingTenebris from '../images/Voidbeast_Kings/KingTenebris.png';
-import KingErebus from '../images/Voidbeast_Kings/KingErebus.png';
-import KingNocturna from '../images/Voidbeast_Kings/KingNocturna.png';
-import KingVesper from '../images/Voidbeast_Kings/KingVesper.png';
+const KingNymbros = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328349/KingNymbros_urxnrh.png";
+const KingPyros = 'https://res.cloudinary.com/seyi-codes/image/upload/v1746328385/KingPyros_saouy9.png';
+const KingScoria = 'https://res.cloudinary.com/seyi-codes/image/upload/v1746328401/KingScoria_fuebwh.png';
+const KingNoctilux = 'https://res.cloudinary.com/seyi-codes/image/upload/v1746328257/KingNoctilux_k0s9yh.png';
+const KingUmbriel = 'https://res.cloudinary.com/seyi-codes/image/upload/v1746328491/KingUmbriel_vmwjnr.png';
+const KingNocturn = 'https://res.cloudinary.com/seyi-codes/image/upload/v1746328263/KingNocturn_pvpyqa.png';
+const KingTenebris = 'https://res.cloudinary.com/seyi-codes/image/upload/v1746328446/KingTenebris_jhto4v.png';
+const KingErebus = 'https://res.cloudinary.com/seyi-codes/image/upload/v1746328244/KingErebus_dmweav.png';
+const KingNocturna = 'https://res.cloudinary.com/seyi-codes/image/upload/v1746328263/KingNocturn_pvpyqa.png';
+const KingVesper = 'https://res.cloudinary.com/seyi-codes/image/upload/v1746328507/KingVesper_hxmoav.png';
 
 export const Voidbeasts = () => {
   const clans = [
@@ -194,3 +194,4 @@ export const Voidbeasts = () => {
     </div>
   );
 };
+

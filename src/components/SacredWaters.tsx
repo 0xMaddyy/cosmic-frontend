@@ -23,6 +23,11 @@ interface MintResult {
     imageUrl?: string;
 }
 
+
+const waterfountain = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328712/waterfountain_k2f04h.gif"
+const mint = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328608/mint_helkqs.png"
+const parentImage = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328244/KingErebus_dmweav.png"
+
 const SacredWaters = () => {
     const anchorWallet = useAnchorWallet()
     const wallet = useWallet()
@@ -498,8 +503,8 @@ const SacredWaters = () => {
                                 onClick={() => setShowModal(true)}
                                 disabled={!hasSufficientBalance}
                                 className={`relative px-8 py-4 rounded-lg font-medium text-lg transition-all shadow-lg overflow-hidden group mt-10 mx-auto block ${!hasSufficientBalance
-                                        ? 'bg-gray-600 cursor-not-allowed'
-                                        : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
+                                    ? 'bg-gray-600 cursor-not-allowed'
+                                    : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
                                     }`}
                             >
                                 <span className="relative z-10 flex items-center justify-center">
@@ -542,6 +547,7 @@ const SacredWaters = () => {
 
                     {/* New Test Mint Button */}
                     {/* <div className="text-center mb-10">
+
                         <motion.button
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
@@ -551,6 +557,7 @@ const SacredWaters = () => {
                             <Sparkles className="mr-2 w-5 h-5" />
                             Test Mint (Instant)
                         </motion.button>
+
                     </div> */}
 
                     {/* NFT Reveal */}
@@ -678,8 +685,8 @@ const SacredWaters = () => {
                                 onClick={handleMint}
                                 disabled={isMinting}
                                 className={`flex-1 px-4 py-3 rounded transition-colors ${isMinting
-                                        ? 'bg-[#4facfe]/50 cursor-not-allowed'
-                                        : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
+                                    ? 'bg-[#4facfe]/50 cursor-not-allowed'
+                                    : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
                                     }`}
                             >
                                 {isMinting ? (

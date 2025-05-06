@@ -2,16 +2,16 @@ import React from 'react';
 import { Crown, ArrowRight } from 'lucide-react';
 
 // Import leader images from src/images/Capybara_Kings/
-import KingAbyssus from '../images/Capybara_Kings/KingAbyssus.png';
-import KingAquilonus from '../images/Capybara_Kings/KingAquilonus.png';
-import KingAurelius from '../images/Capybara_Kings/KingAurelius.png';
-import KingOraclum from '../images/Capybara_Kings/KingOraclum.png';
-import KingPyron from '../images/Capybara_Kings/KingPyron.png';
-import KingUmbros from '../images/Capybara_Kings/KingUmbros.png';
-import KingVerdantis from '../images/Capybara_Kings/KingVerdantis.png';
-import KingZephyrus from '../images/Capybara_Kings/KingZephyrus.png';
-import KingAstralon from '../images/Capybara_Kings/KingAstralon.png';
-import KingNocturnus from '../images/Capybara_Kings/KingNocturnus.png';
+const KingAbyssus = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328057/KingAbyssus_bindpo.png"
+const KingAquilonus = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328071/KingAquilonus_aychxb.png"
+const KingAurelius = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328103/KingAurelius_k9iooi.png"
+const KingOraclum = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328139/KingOraclum_k4ykjb.png"
+const KingPyron = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328160/KingPyron_wtwdov.png"
+const KingUmbros = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328173/KingUmbros_ea5fs5.png"
+const KingVerdantis = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328191/KingVerdantis_fdfqvn.png"
+const KingZephyrus = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328213/KingZephyrus_lt2oqa.png"
+const KingAstralon = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328089/KingAstralon_hyiz0o.png"
+const KingNocturnus = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328113/KingNocturnus_a6tzhx.png"
 
 export const Clans = () => {
   const clans = [
@@ -194,3 +194,4 @@ export const Clans = () => {
     </div>
   );
 };
+
