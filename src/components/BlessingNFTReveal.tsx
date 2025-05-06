@@ -1,17 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { gsap } from 'gsap';
-import calm from '../images/calm.mp3';
-import backgroundGif from '../images/backgroundGif.gif';
-import stream from "../images/stream.mp3"
-import image10 from "../images/Blessing/10.png"
-import image20 from "../images/Blessing/20.png"
-import image30 from "../images/Blessing/30.png"
-import image40 from "../images/Blessing/40.png"
-import image50 from "../images/Blessing/50.png"
+import stream from '../images/stream.mp3';
+import image10 from '../images/Blessing/10.png';
+import image20 from '../images/Blessing/20.png';
+import image30 from '../images/Blessing/30.png';
+import image40 from '../images/Blessing/40.png';
+import image50 from '../images/Blessing/50.png';
 import image75 from "../images/Blessing/75.png"
 import image100 from "../images/Blessing/100.png"
 import imageFree from "../images/Blessing/FreeMint.png"
+import { BLESSING_DISTRIBUTION } from '../utils/solUtils';
 
 const blessintImages = [
     image10,
@@ -23,12 +22,6 @@ const blessintImages = [
     image100,
     imageFree,
 ]
-
-interface NFTCardRevealProps {
-    blessing: string;
-    blessingType: number;
-    onClose: () => void;
-}
 
 
 
@@ -570,7 +563,7 @@ const BlessingNFTReveal: React.FC<BlessingNFTRevealProps> = ({
                                 Blessing Minted!
                             </h3>
                             <p className="text-xs sm:text-sm md:text-base text-white">
-                                You received: <span className="text-[#9d71ea]">{blessing}</span>
+                                You received: <span className="text-[#9d71ea]">{`Blessing ${BLESSING_DISTRIBUTION[blessingType].type}`}</span>
                             </p>
                         </div>
                     </div>

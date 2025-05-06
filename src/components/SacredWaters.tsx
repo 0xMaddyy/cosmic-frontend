@@ -1,17 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Droplet, Wallet, Info, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { motion } from 'framer-motion';
-import waterfountain from '../images/waterfountain.gif'; // Imported GIF
 import { useAnchorWallet, useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { WalletConnectButton, WalletMultiButton } from '@solana/wallet-adapter-react-ui';
 import { BlessingType, BLESSING_DISTRIBUTION, getBlessingNftDistribution, getBlessingNftMintTransaction, getCollectionInfo, getProPassList, TOTAL_BLESSING_COUNT } from '../utils/solUtils';
 import { config, devmode } from '../config/config';
 import { Keypair, LAMPORTS_PER_SOL, PublicKey, Transaction } from '@solana/web3.js';
 import bs58 from 'bs58'
-import parentImage from '../images/Voidbeast_Kings/KingErebus.png';
 import BlessingNFTReveal from './BlessingNFTReveal';
 import ParentNFTReveal from './ParentNFTReveal';
-import mint from '../images/Blessing/mint.png';
 
 
 
