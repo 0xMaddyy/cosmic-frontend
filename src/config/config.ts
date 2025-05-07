@@ -1,6 +1,6 @@
 import { PublicKey } from "@solana/web3.js";
 
-export const devmode = true
+export const devmode = false
 
 export const config = devmode ? {
     SOLANA_RPC: "https://devnet.helius-rpc.com/?api-key=d4079cbf-5910-429e-b9d0-d77d6c3bfe97",
