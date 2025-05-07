@@ -166,15 +166,12 @@ const SacredWaters = () => {
               "confirmed",
             );
     
-            const accountInfo = await connection.getAccountInfo(wallet.publicKey);
+            const accountInfo = await connection.getBalance(wallet.publicKey);
+            console.log("wallet:", wallet.publicKey, connection.rpcEndpoint);
     
-            if (accountInfo) {
-              setBalance(accountInfo.lamports / LAMPORTS_PER_SOL);
-            } else {
-              throw new Error("Account info not found");
-            }
+            setBalance(accountInfo / LAMPORTS_PER_SOL);
           } catch (error) {
-            console.error("Failed to retrieve account info:", error);
+            console.log("Failed to retrieve account info:", error);
           }
         };
     
