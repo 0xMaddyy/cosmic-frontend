@@ -9,7 +9,7 @@ import axios from "axios";
 import bs58 from "bs58";
 import { getProvider } from "../phantomUtils";
 
-export const provider = getProvider();
+export const provider = getProvider()
 
 export type BlessingType = '10%' | '20%' | '30%' | '40%' | '50%' | '75%' | '100%' | 'FreeMint';
 
@@ -17,7 +17,6 @@ export interface BlessingDistribution {
     type: BlessingType;
     total: number;
 }
-
 export const BLESSING_DISTRIBUTION: BlessingDistribution[] = [
     { type: '10%', total: 6666 },
     { type: '20%', total: 3333 },
@@ -29,7 +28,7 @@ export const BLESSING_DISTRIBUTION: BlessingDistribution[] = [
     { type: 'FreeMint', total: 83 },
 ];
 
-export const TOTAL_BLESSING_COUNT = 16666;
+export const TOTAL_BLESSING_COUNT = 16666
 
 export const getProPassList = async (
     ownerAddress: PublicKey,
@@ -55,7 +54,6 @@ export const getProPassList = async (
         const { result } = await response.json();
         return result.items.filter((e: any) => e.burnt == false);
     } catch (error) {
-        console.log(error);
         return [];
     }
 };
@@ -69,21 +67,16 @@ export const getCollectionInfo = async (collection: PublicKey) => {
 
 export const getBlessingNftMintTransaction = async (
     address: PublicKey,
-    propass: PublicKey,
-    blessingType: number // Add blessingType parameter
+    propass: PublicKey
 ) => {
     try {
-        console.log("blessingNftMint", propass.toString(), propass.toBase58(), "blessingType:", blessingType);
+        console.log("blessingNftMint", propass.toString(), propass.toBase58());
         const res = await axios.post(`${config.backendUrl}/blessingNftMint`, {
             propass: propass.toString(),
             address: address.toString(),
-            blessingType: blessingType, // Include blessingType in the request body
         });
-        if (res.status === 200) {
-            return {
-                ...res.data,
-                blessingType: blessingType, // Ensure the response includes the blessingType for consistency
-            };
+        if (res.status == 200) {
+            return res.data;
         } else {
             console.log(res.data.error);
         }
@@ -93,10 +86,11 @@ export const getBlessingNftMintTransaction = async (
     return null;
 };
 
+
 export const getBlessingNftDistribution = async () => {
     try {
         const res = await axios.get(`${config.backendUrl}/blessingNftDistribution`);
-        if (res.status === 200) {
+        if (res.status == 200) {
             return res.data.distributionArray;
         } else {
             console.log(res.data.error);
@@ -106,3 +100,6 @@ export const getBlessingNftDistribution = async () => {
     }
     return null;
 };
+
+
+
