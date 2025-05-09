@@ -2,10 +2,10 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Droplet, Wallet, Info, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAnchorWallet, useConnection, useWallet } from '@solana/wallet-adapter-react';
-import { WalletConnectButton, WalletMultiButton } from '@solana/wallet-adapter-react-ui';
+import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
 import { BlessingType, BLESSING_DISTRIBUTION, getBlessingNftDistribution, getBlessingNftMintTransaction, getCollectionInfo, getProPassList, TOTAL_BLESSING_COUNT, provider } from '../utils/solUtils';
 import { config, devmode } from '../config/config';
-import { Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction } from '@solana/web3.js';
+import { Keypair, LAMPORTS_PER_SOL, PublicKey, Transaction } from '@solana/web3.js';
 import bs58 from 'bs58';
 import BlessingNFTReveal from './BlessingNFTReveal';
 import ParentNFTReveal from './ParentNFTReveal';
@@ -41,17 +41,21 @@ const SacredWaters = () => {
     const [reloadData, setReloadData] = useState(true);
     const [blessingDistributionCounts, setBlessingDistributionCounts] = useState<number[]>(new Array(BLESSING_DISTRIBUTION.length).fill(0));
     const [numMinted, setNumMinted] = useState(0);
-    const [selectedBlessingIndex, setSelectedBlessingIndex] = useState<number | null>(null); // New state for selected blessing
+    const [selectedBlessingIndex, setSelectedBlessingIndex] = useState<number | null>(null); // Add state for selected blessing
 
     const handleMint = () => {
         const func = async () => {
-            if (!walletConnected || propassList.length === 0) return;
+            if (!walletConnected || propassList.length === 0) {
+                setErrorMessage('Wallet not connected or no PRO Pass available.');
+                return;
+            }
             if (selectedBlessingIndex === null) {
                 setErrorMessage('Please select a blessing percentage before minting.');
                 return;
             }
             setIsMinting(true);
-            const data = await getBlessingNftMintTransaction(wallet.publicKey!, new PublicKey(propassList[0].id));
+            // Pass selectedBlessingIndex to getBlessingNftMintTransaction
+            const data = await getBlessingNftMintTransaction(wallet.publicKey!, new PublicKey(propassList[0].id), selectedBlessingIndex);
             if (data) {
                 let result = false;
                 try {
@@ -69,6 +73,7 @@ const SacredWaters = () => {
                     }
                     if (!signature) {
                         setIsMinting(false);
+                        setErrorMessage('Transaction signature not received.');
                         return;
                     }
                     const confirmResult = await connection.confirmTransaction(signature, "confirmed");
@@ -77,15 +82,16 @@ const SacredWaters = () => {
                     if (status && status.err) {
                         result = false;
                         console.log("Transaction failed: ", status.err);
+                        setErrorMessage('Transaction failed. Please try again.');
                     } else if (status) {
                         result = true;
                     } else {
                         result = false;
+                        setErrorMessage('Transaction confirmation failed.');
                     }
 
                     console.log(`View on explorer: https://solscan.io/tx/${signature}${devmode ? "?cluster=devnet" : ""}`);
                     setTimeout(() => {
-                        // Use the selected blessing index instead of the random data.blessingType
                         setBlessingType(selectedBlessingIndex);
                         setMintResult({ blessing: BLESSING_DISTRIBUTION[selectedBlessingIndex].type });
                         setIsMinting(false);
@@ -96,14 +102,17 @@ const SacredWaters = () => {
                     result = false;
                     setIsMinting(false);
                     console.log(error);
+                    setErrorMessage('Minting failed. Please try again.');
                 }
+            } else {
+                setIsMinting(false);
+                setErrorMessage('Failed to retrieve mint transaction. Please try again.');
             }
         };
 
         func();
     };
 
-    // Function to handle selecting a blessing percentage
     const handleSelectBlessing = (index: number) => {
         setSelectedBlessingIndex(index);
         setErrorMessage(''); // Clear any previous error message
@@ -161,11 +170,14 @@ const SacredWaters = () => {
                     "confirmed",
                 );
 
-                const accountInfo = await connection.getBalance(wallet.publicKey);
-                console.log("wallet:", wallet.publicKey, connection.rpcEndpoint);
-                setBalance(accountInfo / LAMPORTS_PER_SOL);
+                const accountInfo = await connection.getAccountInfo(wallet.publicKey);
+                if (accountInfo) {
+                    setBalance(accountInfo.lamports / LAMPORTS_PER_SOL);
+                } else {
+                    throw new Error("Account info not found");
+                }
             } catch (error) {
-                console.log("Failed to retrieve account info:", error);
+                console.error("Failed to retrieve account info:", error);
             }
         };
 
