@@ -3,12 +3,13 @@ import { Droplet, Wallet, Info, Sparkles, ChevronDown, ChevronUp } from 'lucide-
 import { motion } from 'framer-motion';
 import { useAnchorWallet, useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { WalletConnectButton, WalletMultiButton } from '@solana/wallet-adapter-react-ui';
-import { BlessingType, BLESSING_DISTRIBUTION, getBlessingNftDistribution, getBlessingNftMintTransaction, getCollectionInfo, getProPassList, TOTAL_BLESSING_COUNT } from '../utils/solUtils';
+import { BlessingType, BLESSING_DISTRIBUTION, getBlessingNftDistribution, getBlessingNftMintTransaction, getCollectionInfo, getProPassList, TOTAL_BLESSING_COUNT, provider } from '../utils/solUtils';
 import { config, devmode } from '../config/config';
-import { Keypair, LAMPORTS_PER_SOL, PublicKey, Transaction } from '@solana/web3.js';
+import { Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction } from '@solana/web3.js';
 import bs58 from 'bs58'
 import BlessingNFTReveal from './BlessingNFTReveal';
 import ParentNFTReveal from './ParentNFTReveal';
+import { signAndSendTransaction } from '../phantomUtils';
 
 
 
@@ -61,7 +62,15 @@ const SacredWaters = () => {
                     const nftMintKeypair = Keypair.fromSecretKey(nftMint)
                     const tx = Transaction.from(bs58.decode(data.rawTx))
                     tx.sign(nftMintKeypair)
-                    const signature = await  wallet.sendTransaction(tx, connection, {skipPreflight: true})
+                    let signature = ''
+                    //phantom wallet
+                    if(provider){
+                        console.log("phantom wallet send")
+                        signature = await signAndSendTransaction(provider, tx)
+                    }else{
+                        console.log("other wallet send")
+                        signature = await  wallet.sendTransaction(tx, connection, {skipPreflight: true})
+                    }
                     if(!signature) {
                         setIsMinting(false)
                         return

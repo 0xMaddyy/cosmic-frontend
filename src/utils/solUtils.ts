@@ -7,7 +7,9 @@ import { PublicKey } from "@solana/web3.js";
 import { config } from "../config/config";
 import axios from "axios";
 import bs58 from "bs58";
+import { getProvider } from "../phantomUtils";
 
+export const provider = getProvider()
 
 export type BlessingType = '10%' | '20%' | '30%' | '40%' | '50%' | '75%' | '100%' | 'FreeMint';
 
