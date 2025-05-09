@@ -6,12 +6,10 @@ import { WalletConnectButton, WalletMultiButton } from '@solana/wallet-adapter-r
 import { BlessingType, BLESSING_DISTRIBUTION, getBlessingNftDistribution, getBlessingNftMintTransaction, getCollectionInfo, getProPassList, TOTAL_BLESSING_COUNT, provider } from '../utils/solUtils';
 import { config, devmode } from '../config/config';
 import { Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction } from '@solana/web3.js';
-import bs58 from 'bs58'
+import bs58 from 'bs58';
 import BlessingNFTReveal from './BlessingNFTReveal';
 import ParentNFTReveal from './ParentNFTReveal';
 import { signAndSendTransaction } from '../phantomUtils';
-
-
 
 interface MintResult {
     blessing?: BlessingType;
@@ -21,105 +19,95 @@ interface MintResult {
     imageUrl?: string;
 }
 
-
-const waterfountain = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328712/waterfountain_k2f04h.gif"
-const mint = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328608/mint_helkqs.png"
-const parentImage = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328244/KingErebus_dmweav.png"
+const waterfountain = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328712/waterfountain_k2f04h.gif";
+const mint = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328608/mint_helkqs.png";
+const parentImage = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328244/KingErebus_dmweav.png";
 
 const SacredWaters = () => {
-    const anchorWallet = useAnchorWallet()
-    const wallet = useWallet()
+    const anchorWallet = useAnchorWallet();
+    const wallet = useWallet();
     const [balance, setBalance] = useState(0);
     const { connection } = useConnection();
-    const walletConnected = useMemo(() => wallet.connected, [wallet])
-    
+    const walletConnected = useMemo(() => wallet.connected, [wallet]);
+
     const [showBlessingDetails, setShowBlessingDetails] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [mintResult, setMintResult] = useState<MintResult | null>(null);
     const [errorMessage, setErrorMessage] = useState('');
     const [isMinting, setIsMinting] = useState(false);
     const [showTooltip, setShowTooltip] = useState(false);
-    const [propassList, setPropassList] = useState<any[]>([])
-    const [blessingType, setBlessingType] = useState(0)
-    const [reloadData, setReloadData] = useState(true)
-
-
-    const [blessingDistributionCounts, setBlessingDistributionCounts] = useState<number[]>(new Array(BLESSING_DISTRIBUTION.length).fill(0))
+    const [propassList, setPropassList] = useState<any[]>([]);
+    const [blessingType, setBlessingType] = useState(0);
+    const [reloadData, setReloadData] = useState(true);
+    const [blessingDistributionCounts, setBlessingDistributionCounts] = useState<number[]>(new Array(BLESSING_DISTRIBUTION.length).fill(0));
     const [numMinted, setNumMinted] = useState(0);
-
-
+    const [selectedBlessingIndex, setSelectedBlessingIndex] = useState<number | null>(null); // New state for selected blessing
 
     const handleMint = () => {
         const func = async () => {
-            if(!walletConnected || propassList.length == 0) return
+            if (!walletConnected || propassList.length === 0) return;
+            if (selectedBlessingIndex === null) {
+                setErrorMessage('Please select a blessing percentage before minting.');
+                return;
+            }
             setIsMinting(true);
-            const data =  await getBlessingNftMintTransaction(wallet.publicKey!, new PublicKey(propassList[0].id))
-            if(data){
-                let result = false
+            const data = await getBlessingNftMintTransaction(wallet.publicKey!, new PublicKey(propassList[0].id));
+            if (data) {
+                let result = false;
                 try {
-                    
-                    const nftMint = bs58.decode(data.nftMint)
-                    const nftMintKeypair = Keypair.fromSecretKey(nftMint)
-                    const tx = Transaction.from(bs58.decode(data.rawTx))
-                    tx.sign(nftMintKeypair)
-                    let signature = ''
-                    //phantom wallet
-                    if(provider){
-                        console.log("phantom wallet send")
-                        signature = await signAndSendTransaction(provider, tx)
-                    }else{
-                        console.log("other wallet send")
-                        signature = await  wallet.sendTransaction(tx, connection, {skipPreflight: true})
+                    const nftMint = bs58.decode(data.nftMint);
+                    const nftMintKeypair = Keypair.fromSecretKey(nftMint);
+                    const tx = Transaction.from(bs58.decode(data.rawTx));
+                    tx.sign(nftMintKeypair);
+                    let signature = '';
+                    if (provider) {
+                        console.log("phantom wallet send");
+                        signature = await signAndSendTransaction(provider, tx);
+                    } else {
+                        console.log("other wallet send");
+                        signature = await wallet.sendTransaction(tx, connection, { skipPreflight: true });
                     }
-                    if(!signature) {
-                        setIsMinting(false)
-                        return
+                    if (!signature) {
+                        setIsMinting(false);
+                        return;
                     }
-                    const confirmResult = await connection.confirmTransaction(signature, "confirmed")
+                    const confirmResult = await connection.confirmTransaction(signature, "confirmed");
                     const status = confirmResult.value;
-                    console.log("status==>", status)
+                    console.log("status==>", status);
                     if (status && status.err) {
                         result = false;
                         console.log("Transaction failed: ", status.err);
-                    }
-                    else if (status) {
+                    } else if (status) {
                         result = true;
-                    }
-                    else {
+                    } else {
                         result = false;
                     }
-                    
+
                     console.log(`View on explorer: https://solscan.io/tx/${signature}${devmode ? "?cluster=devnet" : ""}`);
                     setTimeout(() => {
-                        setBlessingType(data.blessingType)
-                        setMintResult({ blessing: BLESSING_DISTRIBUTION[data.blessingType].type });
+                        // Use the selected blessing index instead of the random data.blessingType
+                        setBlessingType(selectedBlessingIndex);
+                        setMintResult({ blessing: BLESSING_DISTRIBUTION[selectedBlessingIndex].type });
                         setIsMinting(false);
-                        setReloadData(!reloadData)
+                        setReloadData(!reloadData);
                         setShowModal(false);
                     }, 200);
                 } catch (error) {
                     result = false;
                     setIsMinting(false);
-
                     console.log(error);
-                } 
+                }
             }
-            
-        }
+        };
 
-        func()
+        func();
     };
 
-    // New function for instant test mint
-    // const handleTestMint = () => {
-    //     const availableBlessings = BLESSING_DISTRIBUTION
-    //         .filter(b => b.count < b.total)
-    //         .map(b => b.type);
-    //     const randomBlessing = availableBlessings[
-    //         Math.floor(Math.random() * availableBlessings.length)
-    //     ];
-    //     setMintResult({ blessing: randomBlessing });
-    // };
+    // Function to handle selecting a blessing percentage
+    const handleSelectBlessing = (index: number) => {
+        setSelectedBlessingIndex(index);
+        setErrorMessage(''); // Clear any previous error message
+    };
 
     const handleCloseReveal = () => {
         setMintResult(null);
@@ -137,55 +125,52 @@ const SacredWaters = () => {
 
     useEffect(() => {
         const func = async () => {
-            if(walletConnected){
-                const propassList = await getProPassList(wallet.publicKey!, config.proPassCollection)
-                setPropassList(propassList)
-                console.log("propassList", propassList)
+            if (walletConnected) {
+                const propassList = await getProPassList(wallet.publicKey!, config.proPassCollection);
+                setPropassList(propassList);
+                console.log("propassList", propassList);
             }
-        }
-        func()
-    }, [walletConnected, reloadData])
+        };
+        func();
+    }, [walletConnected, reloadData]);
 
     useEffect(() => {
-        const getGlobalInfo = async ()=> {
-            const blessingCollectionInfo = await getCollectionInfo(config.blessingCollection)
-            console.log("blessingCollectionInfo", blessingCollectionInfo)
-            setNumMinted(blessingCollectionInfo.numMinted)
-            const blessingDistribution = await getBlessingNftDistribution()
+        const getGlobalInfo = async () => {
+            const blessingCollectionInfo = await getCollectionInfo(config.blessingCollection);
+            console.log("blessingCollectionInfo", blessingCollectionInfo);
+            setNumMinted(blessingCollectionInfo.numMinted);
+            const blessingDistribution = await getBlessingNftDistribution();
             console.log("blessingNftDistribution", blessingDistribution);
-
-            setBlessingDistributionCounts(blessingDistribution)
-        } 
-        getGlobalInfo()
-    }, [reloadData])
+            setBlessingDistributionCounts(blessingDistribution);
+        };
+        getGlobalInfo();
+    }, [reloadData]);
 
     useEffect(() => {
         const updateBalance = async () => {
-          if (!connection || !wallet.publicKey) {
-            // console.error("Wallet not connected or connection unavailable");
-            return
-          }
-    
-          try {
-            connection.onAccountChange(
-              wallet.publicKey,
-              (updatedAccountInfo) => {
-                setBalance(updatedAccountInfo.lamports / LAMPORTS_PER_SOL);
-              },
-              "confirmed",
-            );
-    
-            const accountInfo = await connection.getBalance(wallet.publicKey);
-            console.log("wallet:", wallet.publicKey, connection.rpcEndpoint);
-    
-            setBalance(accountInfo / LAMPORTS_PER_SOL);
-          } catch (error) {
-            console.log("Failed to retrieve account info:", error);
-          }
+            if (!connection || !wallet.publicKey) {
+                return;
+            }
+
+            try {
+                connection.onAccountChange(
+                    wallet.publicKey,
+                    (updatedAccountInfo) => {
+                        setBalance(updatedAccountInfo.lamports / LAMPORTS_PER_SOL);
+                    },
+                    "confirmed",
+                );
+
+                const accountInfo = await connection.getBalance(wallet.publicKey);
+                console.log("wallet:", wallet.publicKey, connection.rpcEndpoint);
+                setBalance(accountInfo / LAMPORTS_PER_SOL);
+            } catch (error) {
+                console.log("Failed to retrieve account info:", error);
+            }
         };
-    
+
         updateBalance();
-      }, [connection, wallet.publicKey, reloadData]);
+    }, [connection, wallet.publicKey, reloadData]);
 
     const hasSufficientBalance = propassList.length >= 1;
 
@@ -407,7 +392,7 @@ const SacredWaters = () => {
                                 </h2>
                                 <p className="text-lg text-gray-300 text-center max-w-2xl mx-auto mb-8 leading-relaxed">
                                     The Sacred Waters hold powerful blessings for those who possess a PRO Pass.
-                                    Burn your pass to receive a random blessing that will enhance your journey.
+                                    Select your desired blessing percentage and burn your pass to receive it, enhancing your journey.
                                 </p>
 
                                 <motion.div
@@ -465,15 +450,6 @@ const SacredWaters = () => {
 
                     {!walletConnected && (
                         <div className="text-center mb-10">
-                            {/* <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                onClick={connectWallet}
-                                className="flex items-center justify-center bg-gradient-to-r from-[#9d71ea] to-[#4facfe] text-white px-8 py-3 rounded-md font-medium transition-all mx-auto shadow-lg hover:shadow-[#4facfe]/30"
-                            >
-                                <Wallet className="mr-2 w-5 h-5" />
-                                Connect Wallet
-                            </motion.button> */}
                             <WalletMultiButton />
                         </div>
                     )}
@@ -500,14 +476,38 @@ const SacredWaters = () => {
                                 </div>
                             </div>
 
+                            {/* Blessing Percentage Selection */}
+                            <div className="mb-8 text-center">
+                                <h3 className="text-xl font-semibold text-[#4facfe] mb-4">
+                                    Select Blessing Percentage
+                                </h3>
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                    {BLESSING_DISTRIBUTION.map((blessing, index) => (
+                                        <motion.button
+                                            key={index}
+                                            whileHover={{ scale: 1.05 }}
+                                            whileTap={{ scale: 0.95 }}
+                                            onClick={() => handleSelectBlessing(index)}
+                                            className={`flex items-center justify-center px-4 py-2 rounded-md font-medium transition-all shadow-lg hover:shadow-[#22c55e]/30 ${selectedBlessingIndex === index
+                                                    ? 'bg-gradient-to-r from-[#22c55e] to-[#16a34a] text-white'
+                                                    : 'bg-[#242952] text-gray-300'
+                                                }`}
+                                        >
+                                            <Sparkles className="mr-2 w-4 h-4" />
+                                            {blessing.type}
+                                        </motion.button>
+                                    ))}
+                                </div>
+                            </div>
+
                             <motion.button
                                 whileHover={{ scale: 1.03 }}
                                 whileTap={{ scale: 0.97 }}
                                 onClick={() => setShowModal(true)}
                                 disabled={!hasSufficientBalance}
                                 className={`relative px-8 py-4 rounded-lg font-medium text-lg transition-all shadow-lg overflow-hidden group mt-10 mx-auto block ${!hasSufficientBalance
-                                    ? 'bg-gray-600 cursor-not-allowed'
-                                    : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
+                                        ? 'bg-gray-600 cursor-not-allowed'
+                                        : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
                                     }`}
                             >
                                 <span className="relative z-10 flex items-center justify-center">
@@ -547,21 +547,6 @@ const SacredWaters = () => {
                             </motion.button>
                         </>
                     )}
-
-                    {/* New Test Mint Button */}
-                    {/* <div className="text-center mb-10">
-
-                        <motion.button
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            onClick={handleTestMint}
-                            className="flex items-center justify-center bg-gradient-to-r from-[#22c55e] to-[#16a34a] text-white px-8 py-3 rounded-md font-medium transition-all shadow-lg hover:shadow-[#22c55e]/30"
-                        >
-                            <Sparkles className="mr-2 w-5 h-5" />
-                            Test Mint (Instant)
-                        </motion.button>
-
-                    </div> */}
 
                     {/* NFT Reveal */}
                     {mintResult && (
@@ -659,7 +644,8 @@ const SacredWaters = () => {
                             <Droplet className="w-12 h-12 text-[#4facfe] mx-auto mb-4" />
                             <h3 className="text-xl font-bold text-[#4facfe] mb-2">Confirm Blessing Mint</h3>
                             <p className="text-gray-300">
-                                You are about to burn 1 PRO Pass to receive a random Blessing from the Sacred Waters
+                                You are about to burn 1 PRO Pass to receive a{' '}
+                                {selectedBlessingIndex !== null ? BLESSING_DISTRIBUTION[selectedBlessingIndex].type : 'selected Blessing'} from the Sacred Waters
                             </p>
                         </div>
 
@@ -688,15 +674,24 @@ const SacredWaters = () => {
                                 onClick={handleMint}
                                 disabled={isMinting}
                                 className={`flex-1 px-4 py-3 rounded transition-colors ${isMinting
-                                    ? 'bg-[#4facfe]/50 cursor-not-allowed'
-                                    : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
+                                        ? 'bg-[#4facfe]/50 cursor-not-allowed'
+                                        : 'bg-gradient-to-r from-[#4facfe] to-[#9d71ea] hover:from-[#5fb6ff] hover:to-[#a87df0]'
                                     }`}
                             >
                                 {isMinting ? (
                                     <span className="flex items-center justify-center">
-                                        <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <svg
+                                            className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                        >
                                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            <path
+                                                className="opacity-75"
+                                                fill="currentColor"
+                                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                            ></path>
                                         </svg>
                                         Minting...
                                     </span>
