@@ -10,6 +10,7 @@ import bs58 from 'bs58'
 import BlessingNFTReveal from './BlessingNFTReveal';
 import ParentNFTReveal from './ParentNFTReveal';
 import { signAndSendTransaction } from '../phantomUtils';
+import { toast } from 'react-toastify';
 
 
 
@@ -40,9 +41,10 @@ const SacredWaters = () => {
     const [isMinting, setIsMinting] = useState(false);
     const [showTooltip, setShowTooltip] = useState(false);
     const [propassList, setPropassList] = useState<any[]>([])
+    const [propassCount, setPropassCount] = useState(0)
+    const [propassBurnCount, setPropassBurnCount] = useState(0)
     const [blessingType, setBlessingType] = useState(0)
     const [reloadData, setReloadData] = useState(true)
-
 
     const [blessingDistributionCounts, setBlessingDistributionCounts] = useState<number[]>(new Array(BLESSING_DISTRIBUTION.length).fill(0))
     const [numMinted, setNumMinted] = useState(0);
@@ -51,9 +53,9 @@ const SacredWaters = () => {
 
     const handleMint = () => {
         const func = async () => {
-            if (!walletConnected || propassList.length == 0) return
+            if (!walletConnected || propassCount == 0) return
             setIsMinting(true);
-            const data = await getBlessingNftMintTransaction(wallet.publicKey!, new PublicKey(propassList[0].id))
+            const data = await getBlessingNftMintTransaction(wallet.publicKey!, new PublicKey(propassList[propassBurnCount].id))
             if (data) {
                 let result = false
                 try {
@@ -81,6 +83,8 @@ const SacredWaters = () => {
                     if (status && status.err) {
                         result = false;
                         console.log("Transaction failed: ", status.err);
+                        toast["error"]("Transaction failed.")
+                        return
                     }
                     else if (status) {
                         result = true;
@@ -90,13 +94,13 @@ const SacredWaters = () => {
                     }
 
                     console.log(`View on explorer: https://solscan.io/tx/${signature}${devmode ? "?cluster=devnet" : ""}`);
-                    setTimeout(() => {
-                        setBlessingType(data.blessingType)
-                        setMintResult({ blessing: BLESSING_DISTRIBUTION[data.blessingType].type });
-                        setIsMinting(false);
-                        setReloadData(!reloadData)
-                        setShowModal(false);
-                    }, 200);
+                    setBlessingType(data.blessingType)
+                    setMintResult({ blessing: BLESSING_DISTRIBUTION[data.blessingType].type });
+                    setIsMinting(false);
+                    setReloadData(!reloadData)
+                    setPropassCount(propassCount - 1)
+                    setPropassBurnCount(propassBurnCount + 1)
+                    setShowModal(false);
                 } catch (error) {
                     result = false;
                     setIsMinting(false);
@@ -140,11 +144,12 @@ const SacredWaters = () => {
             if (walletConnected) {
                 const propassList = await getProPassList(wallet.publicKey!, config.proPassCollection)
                 setPropassList(propassList)
+                setPropassCount(propassList.length)
                 console.log("propassList", propassList)
             }
         }
         func()
-    }, [walletConnected, reloadData])
+    }, [walletConnected])
 
     useEffect(() => {
         const getGlobalInfo = async () => {
@@ -187,7 +192,7 @@ const SacredWaters = () => {
         updateBalance();
     }, [connection, wallet.publicKey, reloadData]);
 
-    const hasSufficientBalance = propassList.length >= 1;
+    const hasSufficientBalance = propassCount >= 1;
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#0a0e2a] via-[#0f1a3a] to-[#131629] text-white relative overflow-hidden">
@@ -484,7 +489,7 @@ const SacredWaters = () => {
                                 <div className="inline-block bg-[#242952] px-6 py-3 rounded-lg border border-[#4facfe]/20">
                                     <p className="text-sm text-gray-400">Wallet Connected</p>
                                     <p className="font-medium">
-                                        {balance.toFixed(2)} SOL | {propassList.length} PRO Pass
+                                        {balance.toFixed(2)} SOL | {propassCount} PRO Pass
                                     </p>
                                     <button
                                         className="tooltip-button relative ml-2 text-gray-400 hover:text-[#4facfe]"
@@ -666,10 +671,10 @@ const SacredWaters = () => {
                         <div className="mb-6 p-4 bg-[#242952] rounded border border-[#4facfe]/20 relative z-10">
                             <p className="text-sm text-gray-400 mb-2">Your Balance</p>
                             <p className="font-medium">
-                                {balance.toFixed(2)} SOL | {propassList.length} PRO Pass
+                                {balance.toFixed(2)} SOL | {propassCount} PRO Pass
                             </p>
                             <p className="text-sm text-gray-400 mt-2">
-                                After mint: {propassList.length - 1} PRO Pass
+                                After mint: {propassCount - 1} PRO Pass
                             </p>
                         </div>
 

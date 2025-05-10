@@ -17,10 +17,10 @@ import {
 import { config } from "./config/config";
 import AppRouter from "./AppRouter";
 import { DataProvider } from "./provider/DataProvider";
+import { ToastContainer } from "react-toastify";
 
 // Default styles that can be overridden by your app
 import ("@solana/wallet-adapter-react-ui/styles.css");
-
 function App() {
   const network = config.SOLANA_RPC;
   const wallets = useMemo(
@@ -33,6 +33,7 @@ function App() {
       <WalletProvider wallets={wallets} autoConnect>
         <WalletModalProvider>
           <DataProvider>
+            <ToastContainer />
             <AppRouter />
           </DataProvider>
         </WalletModalProvider>
