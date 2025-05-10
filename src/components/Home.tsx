@@ -1,49 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Wallet, Users } from 'lucide-react';
+import { Shield, Star, Sparkles, Compass, Globe, Users, ScrollText, ArrowRight, Coins, Wallet } from 'lucide-react';
 import { PopupNotification } from './PopupNotification';
-
-// Type for dynamic components
-type DynamicComponent = React.ComponentType | null;
 
 export const Home = () => {
   const [showPopup, setShowPopup] = useState(false);
-  const [videoLoaded, setVideoLoaded] = useState(false);
-  const [FeaturesComponent, setFeaturesComponent] = useState<DynamicComponent>(null);
-  const [CTASectionComponent, setCTASectionComponent] = useState<DynamicComponent>(null);
 
-  // Handle "Coming Soon" popup
-  const handleComingSoon = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleComingSoon = (e: React.MouseEvent) => {
     e.preventDefault();
     setShowPopup(true);
     setTimeout(() => setShowPopup(false), 2000);
   };
-
-  // Handle video ready event
-  const handleVideoLoaded = () => {
-    setVideoLoaded(true);
-  };
-
-  // Dynamically import Features and CTASection
-  useEffect(() => {
-    import('./Features').then((module) => {
-      setFeaturesComponent(() => module.default);
-    });
-    import('./CTASection').then((module) => {
-      setCTASectionComponent(() => module.default);
-    });
-  }, []);
 
   return (
     <div className="relative">
       <PopupNotification show={showPopup} />
 
       {/* Hero Section */}
-      <div className="relative pt-10 pb-4 overflow-hidden bg-gray-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center pt-10">
-            {/* Heading with gradient text */}
-            <h1 className="text-5xl md:text-6xl font-bold mb-4 tracking-tight">
+      <div className="relative pt-20 pb-8 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+          <div className="text-center pt-20">
+            <h1 className="text-6xl md:text-7xl font-bold mb-6">
               <span className="block bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
                 Welcome to the
               </span>
@@ -51,76 +28,119 @@ export const Home = () => {
                 Cosmic Capybaras
               </span>
             </h1>
-            <p className="mt-4 max-w-2xl mx-auto text-lg text-gray-300">
-              Join the adventure in a universe where Cosmic Capybaras and VoidBeasts roam the cosmos.
+            <p className="mt-6 max-w-2xl mx-auto text-xl text-gray-300">
+              Join the adventure in a universe where Cosmic Capybaras and VoidBeasts roam the cosmos. Discover twenty unique clans, forge alliances, and become part of an extraordinary community.
             </p>
 
-            {/* Call-to-action buttons */}
-            <div className="mt-6 flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 to="/pro-pass"
-                className="px-6 py-3 rounded-lg text-white font-medium bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 transition-all duration-200 shadow-lg flex items-center justify-center gap-2"
-                onClick={handleComingSoon}
+                className="px-8 py-4 rounded-lg text-white font-medium bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 transition-all shadow-lg shadow-purple-500/25 hover:shadow-purple-500/50 flex items-center justify-center gap-2"
               >
                 <Wallet className="w-5 h-5" />
                 Get a Pro Pass
               </Link>
               <Link
                 to="/community"
-                className="px-6 py-3 rounded-lg text-white font-medium bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 transition-all duration-200 shadow-lg flex items-center justify-center gap-2"
+                className="px-8 py-4 rounded-lg text-white font-medium bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 transition-all shadow-lg shadow-pink-500/25 hover:shadow-pink-500/50 flex items-center justify-center gap-2"
               >
                 <Users className="w-5 h-5" />
                 Join Community
               </Link>
             </div>
 
-            {/* Video Section with Placeholder */}
-            <div className="mt-6 flex justify-center">
-              <div className="relative w-full max-w-md h-64 md:h-96 rounded-lg overflow-hidden">
-                {/* Placeholder Image */}
+            {/* GIF Section */}
+            <div className="mt-8 mb-0 flex justify-center">
+              <div className="relative w-[478px] h-[735px] bg-gray-900 rounded-lg overflow-hidden">
                 <img
-                  src="/KingAbyssus.png" // Low-res placeholder (~10-20 KB)
-                  alt="Placeholder Cosmic Capybara"
-                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${videoLoaded ? 'opacity-0' : 'opacity-100'}`}
-                  loading="lazy"
+                  src="/fastshuffle.gif"
+                  alt="Cosmic Capybara"
+                  className="absolute inset-0 w-full h-full object-cover"
                 />
-
-                {/* Optimized MP4 Video */}
-                <video
-                  src="/fast.mp4" // Path to public/fast.mp4
-                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${videoLoaded ? 'opacity-100' : 'opacity-0'}`}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  onCanPlay={handleVideoLoaded}
-
-                  aria-label="Cosmic Capybara animation"
-                >
-                  <source src="/fast.mp4" type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Features Section - Manual Lazy Loading */}
-      {FeaturesComponent ? (
-        <FeaturesComponent />
-      ) : (
-        <div className="h-32 flex items-center justify-center bg-gray-900">
-          <div className="w-8 h-8 border-4 border-t-purple-500 border-r-transparent border-b-transparent border-l-transparent rounded-full animate-spin" />
+      {/* Features Grid */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-400">
+            Token-Bound Assets (TBAs): Next-Gen NFTs
+          </h2>
+          <p className="mt-4 text-gray-300">
+            Built on Token-Bound Assets, each Cosmic Capybara doubles as a digital wallet holding Cosmic Rays ($CRAYS) tokens—cosmic energy fueling the ecosystem:
+          </p>
         </div>
-      )}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {/* Lore Card */}
+          <Link to="/lore" className="bg-gray-900/50 backdrop-blur-sm border border-indigo-500/20 rounded-xl p-6 hover:border-indigo-500/40 transition-all group">
+            <div className="w-12 h-12 rounded-lg bg-indigo-900/50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <ScrollText className="w-6 h-6 text-indigo-400" />
+            </div>
+            <h3 className="text-xl font-semibold text-indigo-400 mb-2">Epic Saga</h3>
+            <p className="text-gray-300">Discover the rich history and mythology of the Cosmic Capybaras universe.</p>
+            <div className="mt-4 flex items-center gap-2 text-indigo-400 group-hover:text-indigo-300 transition-colors">
+              Learn More <ArrowRight className="w-4 h-4" />
+            </div>
+          </Link>
 
-      {/* CTA Section - Manual Lazy Loading */}
-      {CTASectionComponent ? (
-        <CTASectionComponent />
-      ) : (
-        <div className="h-32 bg-gray-900" />
-      )}
+          {/* Clans Card */}
+          <Link to="/clans" className="bg-gray-900/50 backdrop-blur-sm border border-purple-500/20 rounded-xl p-6 hover:border-purple-500/40 transition-all group">
+            <div className="w-12 h-12 rounded-lg bg-purple-900/50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <Shield className="w-6 h-6 text-purple-400" />
+            </div>
+            <h3 className="text-xl font-semibold text-purple-400 mb-2">The Twenty Clans</h3>
+            <p className="text-gray-300">Join one of twenty unique clans, each with their own abilities and traditions.</p>
+            <div className="mt-4 flex items-center gap-2 text-purple-400 group-hover:text-purple-300 transition-colors">
+              Learn More <ArrowRight className="w-4 h-4" />
+            </div>
+          </Link>
+
+          {/* Community Card */}
+          <Link to="/community" className="bg-gray-900/50 backdrop-blur-sm border border-pink-500/20 rounded-xl p-6 hover:border-pink-500/40 transition-all group">
+            <div className="w-12 h-12 rounded-lg bg-pink-900/50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <Users className="w-6 h-6 text-pink-400" />
+            </div>
+            <h3 className="text-xl font-semibold text-pink-400 mb-2">Join the Community</h3>
+            <p className="text-gray-300">Connect with fellow explorers through Discord, X, and community events.</p>
+            <div className="mt-4 flex items-center gap-2 text-pink-400 group-hover:text-pink-300 transition-colors">
+              Learn More <ArrowRight className="w-4 h-4" />
+            </div>
+          </Link>
+        </div>
+      </div>
+
+      {/* CTA Section */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+        <div className="relative rounded-2xl overflow-hidden">
+          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1539721972319-f9e2d65b9766')] bg-cover bg-center"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-indigo-900/90 to-purple-900/90 backdrop-blur-sm"></div>
+          <div className="relative py-16 px-8 text-center">
+            <h2 className="text-3xl font-bold text-white mb-4">Ready to Begin Your Cosmic Journey?</h2>
+            <p className="text-gray-300 max-w-2xl mx-auto mb-8">
+              Join the Cosmic Capybaras community today and start your adventure among the stars.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link
+                to="/pro-pass"
+                className="px-8 py-4 rounded-lg text-white font-medium bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 transition-all shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/50 flex items-center justify-center gap-2"
+              >
+                <Wallet className="w-5 h-5" />
+                Get a Pro Pass
+              </Link>
+              <Link
+                to="/community"
+                className="px-8 py-4 rounded-lg text-white font-medium border border-white/20 hover:bg-white/10 transition-all flex items-center justify-center gap-2"
+              >
+                <ScrollText className="w-5 h-5" />
+                Join Discord
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
