@@ -32,7 +32,7 @@ const SacredWaters = () => {
     const [balance, setBalance] = useState(0);
     const { connection } = useConnection();
     const walletConnected = useMemo(() => wallet.connected, [wallet])
-    
+
     const [showBlessingDetails, setShowBlessingDetails] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [mintResult, setMintResult] = useState<MintResult | null>(null);
@@ -51,27 +51,27 @@ const SacredWaters = () => {
 
     const handleMint = () => {
         const func = async () => {
-            if(!walletConnected || propassList.length == 0) return
+            if (!walletConnected || propassList.length == 0) return
             setIsMinting(true);
-            const data =  await getBlessingNftMintTransaction(wallet.publicKey!, new PublicKey(propassList[0].id))
-            if(data){
+            const data = await getBlessingNftMintTransaction(wallet.publicKey!, new PublicKey(propassList[0].id))
+            if (data) {
                 let result = false
                 try {
-                    
+
                     const nftMint = bs58.decode(data.nftMint)
                     const nftMintKeypair = Keypair.fromSecretKey(nftMint)
                     const tx = Transaction.from(bs58.decode(data.rawTx))
                     tx.sign(nftMintKeypair)
                     let signature = ''
                     //phantom wallet
-                    if(provider){
+                    if (provider) {
                         console.log("phantom wallet send")
                         signature = await signAndSendTransaction(provider, tx)
-                    }else{
+                    } else {
                         console.log("other wallet send")
-                        signature = await  wallet.sendTransaction(tx, connection, {skipPreflight: true})
+                        signature = await wallet.sendTransaction(tx, connection, { skipPreflight: true })
                     }
-                    if(!signature) {
+                    if (!signature) {
                         setIsMinting(false)
                         return
                     }
@@ -88,7 +88,7 @@ const SacredWaters = () => {
                     else {
                         result = false;
                     }
-                    
+
                     console.log(`View on explorer: https://solscan.io/tx/${signature}${devmode ? "?cluster=devnet" : ""}`);
                     setTimeout(() => {
                         setBlessingType(data.blessingType)
@@ -102,9 +102,9 @@ const SacredWaters = () => {
                     setIsMinting(false);
 
                     console.log(error);
-                } 
+                }
             }
-            
+
         }
 
         func()
@@ -137,7 +137,7 @@ const SacredWaters = () => {
 
     useEffect(() => {
         const func = async () => {
-            if(walletConnected){
+            if (walletConnected) {
                 const propassList = await getProPassList(wallet.publicKey!, config.proPassCollection)
                 setPropassList(propassList)
                 console.log("propassList", propassList)
@@ -147,7 +147,7 @@ const SacredWaters = () => {
     }, [walletConnected, reloadData])
 
     useEffect(() => {
-        const getGlobalInfo = async ()=> {
+        const getGlobalInfo = async () => {
             const blessingCollectionInfo = await getCollectionInfo(config.blessingCollection)
             console.log("blessingCollectionInfo", blessingCollectionInfo)
             setNumMinted(blessingCollectionInfo.numMinted)
@@ -155,37 +155,37 @@ const SacredWaters = () => {
             console.log("blessingNftDistribution", blessingDistribution);
 
             setBlessingDistributionCounts(blessingDistribution)
-        } 
+        }
         getGlobalInfo()
     }, [reloadData])
 
     useEffect(() => {
         const updateBalance = async () => {
-          if (!connection || !wallet.publicKey) {
-            // console.error("Wallet not connected or connection unavailable");
-            return
-          }
-    
-          try {
-            connection.onAccountChange(
-              wallet.publicKey,
-              (updatedAccountInfo) => {
-                setBalance(updatedAccountInfo.lamports / LAMPORTS_PER_SOL);
-              },
-              "confirmed",
-            );
-    
-            const accountInfo = await connection.getBalance(wallet.publicKey);
-            console.log("wallet:", wallet.publicKey, connection.rpcEndpoint);
-    
-            setBalance(accountInfo / LAMPORTS_PER_SOL);
-          } catch (error) {
-            console.log("Failed to retrieve account info:", error);
-          }
+            if (!connection || !wallet.publicKey) {
+                // console.error("Wallet not connected or connection unavailable");
+                return
+            }
+
+            try {
+                connection.onAccountChange(
+                    wallet.publicKey,
+                    (updatedAccountInfo) => {
+                        setBalance(updatedAccountInfo.lamports / LAMPORTS_PER_SOL);
+                    },
+                    "confirmed",
+                );
+
+                const accountInfo = await connection.getBalance(wallet.publicKey);
+                console.log("wallet:", wallet.publicKey, connection.rpcEndpoint);
+
+                setBalance(accountInfo / LAMPORTS_PER_SOL);
+            } catch (error) {
+                console.log("Failed to retrieve account info:", error);
+            }
         };
-    
+
         updateBalance();
-      }, [connection, wallet.publicKey, reloadData]);
+    }, [connection, wallet.publicKey, reloadData]);
 
     const hasSufficientBalance = propassList.length >= 1;
 

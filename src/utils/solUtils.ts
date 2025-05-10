@@ -52,7 +52,7 @@ export const getProPassList = async (
             }),
         });
         const { result } = await response.json();
-        return result.items.filter((e:any) => e.burnt == false);
+        return result.items.filter((e: any) => e.burnt == false);
     } catch (error) {
         return [];
     }

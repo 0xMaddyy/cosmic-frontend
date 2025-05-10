@@ -7,12 +7,12 @@ import image20 from '../images/Blessing/20.png';
 import image30 from '../images/Blessing/30.png';
 import image40 from '../images/Blessing/40.png';
 import image50 from '../images/Blessing/50.png';
-import image75 from "../images/Blessing/75.png"
-import image100 from "../images/Blessing/100.png"
-import imageFree from "../images/Blessing/FreeMint.png"
+import image75 from "../images/Blessing/75.png";
+import image100 from "../images/Blessing/100.png";
+import imageFree from "../images/Blessing/FreeMint.png";
 import { BLESSING_DISTRIBUTION } from '../utils/solUtils';
 
-const blessintImages = [
+const blessingImages = [
     image10,
     image20,
     image30,
@@ -21,21 +21,17 @@ const blessintImages = [
     image75,
     image100,
     imageFree,
-]
+];
 
-
-
+const backgroundGif = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328753/backgroundGif_kpognw.gif";
+const placeholderImage = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328608/mint_helkqs.png";
+const calm = "https://res.cloudinary.com/seyi-codes/video/upload/v1746328817/calm_uuqpyr.mp3";
 
 interface BlessingNFTRevealProps {
     blessing?: string;
     blessingType: number;
     onClose: () => void;
 }
-
-const backgroundGif = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328753/backgroundGif_kpognw.gif"
-const ten = "https://res.cloudinary.com/seyi-codes/image/upload/v1746329701/ten_evry05.png"
-const placeholderImage = "https://res.cloudinary.com/seyi-codes/image/upload/v1746328608/mint_helkqs.png"
-const calm = "https://res.cloudinary.com/seyi-codes/video/upload/v1746328817/calm_uuqpyr.mp3"
 
 const BlessingNFTReveal: React.FC<BlessingNFTRevealProps> = ({
     blessing = 'Unknown Blessing',
@@ -53,23 +49,51 @@ const BlessingNFTReveal: React.FC<BlessingNFTRevealProps> = ({
     const sparkleRefs = useRef<HTMLDivElement[]>([]);
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const gifRef = useRef<HTMLImageElement>(null);
+    const backgroundImageRef = useRef<HTMLImageElement>(null);
+
     const [showGif, setShowGif] = useState(true);
     const [gifError, setGifError] = useState(false);
+    const [bgImageLoaded, setBgImageLoaded] = useState(false);
+    const [contentVisible, setContentVisible] = useState(false);
 
+    // Preload background image first
     useEffect(() => {
+        const preloadBackgroundImage = new Image();
+        preloadBackgroundImage.src = backgroundGif;
+        preloadBackgroundImage.onload = () => {
+            console.log('Background image preloaded successfully');
+            setBgImageLoaded(true);
+        };
+        preloadBackgroundImage.onerror = () => {
+            console.error('Failed to preload background image');
+            setBgImageLoaded(true); // Continue anyway to avoid blocking UI
+            setGifError(true);
+        };
+    }, []);
+
+    // Main effect for animations, only runs when background is loaded
+    useEffect(() => {
+        if (!bgImageLoaded) return;
+
         console.log('BlessingNFTReveal mounted', { browser: navigator.userAgent });
+        setContentVisible(true);
 
         if (!cardRef.current) {
             console.error('Card ref is null');
             return;
         }
 
-        // Initialize Audio
-        audioRef.current = new Audio(calm);
-        audioRef.current.volume = 0.5;
-        audioRef.current.play().catch((error) => {
-            console.warn('Audio playback failed:', error.message);
-        });
+        // Initialize Audio with a user interaction trigger
+        const setupAudio = () => {
+            audioRef.current = new Audio(calm);
+            audioRef.current.volume = 0.5;
+            audioRef.current.play().catch((error) => {
+                console.warn('Audio playback failed:', error.message);
+            });
+        };
+
+        // Try to play audio, but don't block the animation if it fails
+        setupAudio();
 
         // GSAP Animation Timeline
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
@@ -95,193 +119,22 @@ const BlessingNFTReveal: React.FC<BlessingNFTRevealProps> = ({
                 ease: 'power2.out',
                 onComplete: () => {
                     setShowGif(false);
-                    tl
-                        .to(backgroundGlowRef.current, {
-                            scale: 2,
-                            opacity: 0.3,
-                            duration: 2,
-                            ease: 'power2.out',
-                            repeat: 1,
-                            yoyo: true,
-                        })
-                        .to(
-                            rippleRefs.current,
-                            {
-                                scale: 10,
-                                opacity: 0,
-                                duration: 1.8,
-                                stagger: 0.2,
-                                ease: 'power2.out',
-                            },
-                            '-=1.8'
-                        )
-                        .to(
-                            cardRef.current,
-                            {
-                                scale: 1,
-                                opacity: 1,
-                                rotationX: 0,
-                                duration: 1.4,
-                                ease: 'elastic.out(1, 0.5)',
-                            },
-                            '-=1.2'
-                        )
-                        .to(
-                            glowRef.current,
-                            {
-                                opacity: 0.9,
-                                duration: 1,
-                                repeat: 4,
-                                yoyo: true,
-                                ease: 'sine.inOut',
-                            },
-                            '-=0.8'
-                        )
-                        .to(
-                            particlesRef.current,
-                            {
-                                scale: 1,
-                                opacity: 0.8,
-                                stagger: 0.03,
-                                duration: 1,
-                                ease: 'power2.out',
-                                onComplete: () => {
-                                    gsap.to(particlesRef.current, {
-                                        opacity: 0,
-                                        y: () => gsap.utils.random(-70, 70),
-                                        x: () => gsap.utils.random(-70, 70),
-                                        duration: 1.2,
-                                        stagger: 0.03,
-                                        ease: 'power1.in',
-                                    });
-                                },
-                            },
-                            '-=1'
-                        )
-                        .to(
-                            lightRayRef.current,
-                            {
-                                x: '100%',
-                                opacity: 0.6,
-                                duration: 1.2,
-                                ease: 'power2.inOut',
-                            },
-                            '-=0.8'
-                        )
-                        .to(
-                            flareRefs.current,
-                            {
-                                scale: 1,
-                                opacity: 0.5,
-                                rotate: () => gsap.utils.random(-45, 45),
-                                duration: 0.8,
-                                stagger: 0.1,
-                                ease: 'power2.out',
-                                onComplete: () => {
-                                    gsap.to(flareRefs.current, {
-                                        opacity: 0,
-                                        duration: 0.5,
-                                        ease: 'power1.in',
-                                    });
-                                },
-                            },
-                            '-=0.6'
-                        )
-                        .to(
-                            cardRef.current,
-                            {
-                                rotationX: 10,
-                                rotationY: 10,
-                                duration: 0.4,
-                                ease: 'power2.out',
-                            },
-                            '+=0.2'
-                        )
-                        .to(
-                            cardRef.current,
-                            {
-                                rotationX: 0,
-                                rotationY: 0,
-                                scale: 1.05,
-                                duration: 0.4,
-                                ease: 'back.out(1.7)',
-                            },
-                            '-=0.2'
-                        )
-                        .to(
-                            cardRef.current,
-                            {
-                                scale: 1,
-                                duration: 0.3,
-                                ease: 'power2.in',
-                            }
-                        )
-                        .to(
-                            textRef.current,
-                            {
-                                opacity: 1,
-                                y: 0,
-                                duration: 0.8,
-                                ease: 'power3.out',
-                            },
-                            '-=0.4'
-                        )
-                        .to(
-                            sparkleRefs.current,
-                            {
-                                opacity: 0.9,
-                                duration: 0.5,
-                                stagger: 0.1,
-                                ease: 'power2.out',
-                                onComplete: () => {
-                                    gsap.to(sparkleRefs.current, {
-                                        opacity: 0,
-                                        duration: 0.5,
-                                        repeat: 2,
-                                        yoyo: true,
-                                        stagger: 0.1,
-                                        ease: 'sine.inOut',
-                                    });
-                                },
-                            },
-                            '-=0.4'
-                        )
-                        .to(
-                            cardRef.current,
-                            {
-                                x: () => gsap.utils.random(-12, 12),
-                                y: () => gsap.utils.random(-12, 12),
-                                rotation: () => gsap.utils.random(-6, 6),
-                                duration: 0.15,
-                                repeat: 4,
-                                yoyo: true,
-                                ease: 'power1.inOut',
-                            },
-                            '+=0.2'
-                        )
-                        .to(
-                            glowRef.current,
-                            {
-                                opacity: 0.4,
-                                duration: 1.2,
-                                repeat: -1,
-                                yoyo: true,
-                                ease: 'sine.inOut',
-                            },
-                            '-=0.6'
-                        );
+                    startCardAnimation();
                 },
             });
         } else {
-            tl
-                .to(backgroundGlowRef.current, {
-                    scale: 2,
-                    opacity: 0.3,
-                    duration: 2,
-                    ease: 'power2.out',
-                    repeat: 1,
-                    yoyo: true,
-                })
+            startCardAnimation();
+        }
+
+        function startCardAnimation() {
+            tl.to(backgroundGlowRef.current, {
+                scale: 2,
+                opacity: 0.3,
+                duration: 2,
+                ease: 'power2.out',
+                repeat: 1,
+                yoyo: true,
+            })
                 .to(
                     rippleRefs.current,
                     {
@@ -459,45 +312,61 @@ const BlessingNFTReveal: React.FC<BlessingNFTRevealProps> = ({
                 audioRef.current.currentTime = 0;
             }
         };
-    }, [showGif]);
+    }, [bgImageLoaded, showGif]);
+
+    // Add click event listener to the document for audio autoplay
+    useEffect(() => {
+        const handleUserInteraction = () => {
+            if (audioRef.current && audioRef.current.paused) {
+                audioRef.current.play().catch(error => {
+                    console.warn('Audio playback failed after user interaction:', error.message);
+                });
+            }
+        };
+
+        document.addEventListener('click', handleUserInteraction);
+        document.addEventListener('touchstart', handleUserInteraction);
+
+        return () => {
+            document.removeEventListener('click', handleUserInteraction);
+            document.removeEventListener('touchstart', handleUserInteraction);
+        };
+    }, []);
+
+    if (!bgImageLoaded) {
+        return (
+            <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/80">
+                <div className="text-white text-lg">Loading...</div>
+            </div>
+        );
+    }
 
     return (
         <div
             className="fixed inset-0 flex items-center justify-center z-50 bg-black/30 backdrop-blur-[2px] p-4 sm:p-6 pt-16 overflow-y-auto"
-            style={{ paddingTop: 'calc(4rem + env(safe-area-inset-top))' }}
+            style={{
+                paddingTop: 'calc(4rem + env(safe-area-inset-top))',
+                opacity: contentVisible ? 1 : 0,
+                transition: 'opacity 0.3s ease-in-out'
+            }}
         >
-            {/* Background GIF */}
-            <picture>
-                <source srcSet={backgroundGif} type="image/gif" />
-                <img
-                    src={backgroundGif}
-                    alt="Background animation"
-                    className="absolute inset-0 z-0 w-full h-full object-cover"
-                    style={{ opacity: 0.7 }}
-                    onLoad={() => console.log('Background GIF loaded successfully')}
-                    onError={() => {
-                        console.error('Failed to load background GIF, using fallback');
-                        setGifError(true);
-                    }}
-                />
-            </picture>
+            {/* Background Image - Preloaded */}
+            <img
+                ref={backgroundImageRef}
+                src={backgroundGif}
+                alt="Background animation"
+                className="absolute inset-0 z-0 w-full h-full object-cover"
+                style={{ opacity: 0.7 }}
+            />
 
             {/* Intro GIF */}
             {showGif && (
-                <picture>
-                    <source srcSet={backgroundGif} type="image/gif" />
-                    <img
-                        ref={gifRef}
-                        src={backgroundGif}
-                        alt="Intro animation"
-                        className="absolute inset-0 z-10 w-full h-full object-cover"
-                        onLoad={() => console.log('Intro GIF loaded successfully')}
-                        onError={() => {
-                            console.error('Failed to load intro GIF, using fallback');
-                            setGifError(true);
-                        }}
-                    />
-                </picture>
+                <img
+                    ref={gifRef}
+                    src={backgroundGif}
+                    alt="Intro animation"
+                    className="absolute inset-0 z-10 w-full h-full object-cover"
+                />
             )}
 
             {/* Background Glow */}
@@ -551,12 +420,11 @@ const BlessingNFTReveal: React.FC<BlessingNFTRevealProps> = ({
                     {/* Card Content */}
                     <div className="relative z-10 backface-hidden">
                         <img
-                            src={blessintImages[blessingType]}
+                            src={blessingImages[blessingType]}
                             alt="Minted NFT"
                             className="w-full rounded-lg mb-1.5 sm:mb-2.5"
                             style={{ maxWidth: '100%', height: 'auto' }}
-                            onError={() => console.error('Failed to load image:', blessintImages[blessingType])}
-                            
+                            onError={() => console.error('Failed to load image:', blessingImages[blessingType])}
                         />
                         <div ref={textRef} className="text-center">
                             <h3 className="text-sm sm:text-lg md:text-xl font-bold text-[#4facfe] mb-1 sm:mb-1.5">
@@ -582,7 +450,7 @@ const BlessingNFTReveal: React.FC<BlessingNFTRevealProps> = ({
                                 background: i % 3 === 0 ? '#4facfe' : i % 3 === 1 ? '#9d71ea' : '#ffffff',
                                 top: `${Math.random() * 100}%`,
                                 left: `${Math.random() * 100}%`,
-                                boxShadow: `0 0 3.6px sm:0_0_4.5px ${i % 3 === 0
+                                boxShadow: `0 0 3px ${i % 3 === 0
                                     ? 'rgba(79,172,254,0.9)'
                                     : i % 3 === 1
                                         ? 'rgba(157,113,234,0.9)'
@@ -600,13 +468,13 @@ const BlessingNFTReveal: React.FC<BlessingNFTRevealProps> = ({
                             ref={(el) => {
                                 if (el) flareRefs.current[i] = el;
                             }}
-                            className="absolute w-1.8 sm:w-2 h-18 sm:h-22 md:h-29 bg-gradient-to-b from-[#ffd700]/80 to-transparent"
+                            className="absolute w-2 h-24 bg-gradient-to-b from-[#ffd700]/80 to-transparent"
                             style={{
                                 top: '50%',
                                 left: '50%',
                                 transform: `translate(-50%, -50%) rotate(${i * 72}deg)`,
                                 transformOrigin: 'center',
-                                filter: 'blur(1.8px) sm:blur(2.7px)',
+                                filter: 'blur(2px)',
                                 willChange: 'transform, opacity',
                             }}
                         />
@@ -619,11 +487,11 @@ const BlessingNFTReveal: React.FC<BlessingNFTRevealProps> = ({
                             ref={(el) => {
                                 if (el) sparkleRefs.current[i] = el;
                             }}
-                            className="absolute w-1.8 sm:w-2.7 h-1.8 sm:h-2.7 rounded-full bg-white"
+                            className="absolute w-2 h-2 rounded-full bg-white"
                             style={{
                                 top: `${Math.random() * 100}%`,
                                 left: `${Math.random() * 100}%`,
-                                boxShadow: '0 0 3.6px sm:0_0_5.4px rgba(255,255,255,0.9)',
+                                boxShadow: '0 0 4px rgba(255,255,255,0.9)',
                                 willChange: 'opacity',
                             }}
                         />
